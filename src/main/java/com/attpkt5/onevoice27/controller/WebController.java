@@ -37,7 +37,7 @@ public class WebController {
     );
 
     private static final List<String> PM_ITEMS = List.of(
-            "1. Bil. Anggota dilatih Minggu Ini",
+            "1. Bil. Anggota dilatih Minggu ini",
             "2. Bil. Anggota terlibat dalam Penginjilan (Berkhutbah, ajar Alkitab, lawatan, seminar dan dll.)",
             "3. Bil. Kumpulan Umum & Seminar Diadakan",
             "4. Bil. Pelajaran Alkitab oleh anggota",
@@ -73,8 +73,21 @@ public class WebController {
         return userRepo.findByUsername(auth.getName()).orElseThrow();
     }
 
+    private boolean canEditClass(AppUser user, Long classId) {
+        if ("ADMIN".equals(user.getRole())) return true;
+        return "GURU_KELAS".equals(user.getRole())
+                && user.getSabbathClass() != null
+                && user.getSabbathClass().getId().equals(classId);
+    }
+
+    private boolean canEditReports(AppUser user) {
+        return "ADMIN".equals(user.getRole()) || "SETIAUSAHA".equals(user.getRole());
+    }
+
     @GetMapping("/")
-    public String home() {
+    public String home(Authentication auth) {
+        AppUser user = getCurrentUser(auth);
+        if ("ADMIN".equals(user.getRole())) return "redirect:/admin";
         return "redirect:/sekolah-sabat";
     }
 
@@ -83,105 +96,219 @@ public class WebController {
         return "login";
     }
 
+    // ==================== 1. SEKOLAH SABAT ====================
     @GetMapping("/sekolah-sabat")
     public String sekolahSabat(@RequestParam(required = false) Long classId,
                                @RequestParam(defaultValue = "1") int quarter,
+                               @RequestParam(defaultValue = "1") int sabbath,
                                Authentication auth, Model model) {
         AppUser user = getCurrentUser(auth);
         List<SabbathClass> classes = classRepo.findAll();
 
         SabbathClass selectedClass;
-        if ("GURU_KELAS".equals(user.getRole()) && user.getSabbathClass() != null) {
-            selectedClass = user.getSabbathClass();
-        } else if (classId != null) {
+        if (classId != null) {
             selectedClass = classRepo.findById(classId).orElse(classes.get(0));
+        } else if ("GURU_KELAS".equals(user.getRole()) && user.getSabbathClass() != null) {
+            selectedClass = user.getSabbathClass();
         } else {
             selectedClass = classes.get(0);
         }
 
+        if (quarter < 1 || quarter > 4) quarter = 1;
+        if (sabbath < 1 || sabbath > 13) sabbath = 1;
+        final int activeSabbath = sabbath;
+
         List<Member> members = memberRepo.findBySabbathClassAndStatusOrderByListOrderAsc(selectedClass, "ACTIVE");
         List<AttendanceRecord> qRecords = attendanceRepo.findByYearAndQuarter(2027, quarter);
-        Map<String, String> attMap = new HashMap<>();
+        Map<Long, String> sabbathAttMap = new HashMap<>();
         for (AttendanceRecord ar : qRecords) {
-            if (ar.getMember() != null && ar.getMember().getSabbathClass().getId().equals(selectedClass.getId())) {
-                attMap.put(ar.getMember().getId() + "_" + ar.getSabbathNum(), ar.getStatus());
+            if (ar.getSabbathNum() == activeSabbath && ar.getMember() != null
+                    && ar.getMember().getSabbathClass().getId().equals(selectedClass.getId())) {
+                sabbathAttMap.put(ar.getMember().getId(), ar.getStatus());
             }
         }
 
-        Map<Integer, WeeklyClassStat> statMap = new HashMap<>();
-        for (int w = 1; w <= 13; w++) {
-            WeeklyClassStat st = statRepo.findBySabbathClassAndYearAndQuarterAndSabbathNum(selectedClass, 2027, quarter, w)
-                    .orElse(new WeeklyClassStat());
-            statMap.put(w, st);
-        }
+        WeeklyClassStat currentStat = statRepo
+                .findBySabbathClassAndYearAndQuarterAndSabbathNum(selectedClass, 2027, quarter, activeSabbath)
+                .orElse(new WeeklyClassStat());
+
+        List<String> dates = QUARTER_DATES_2027.get(quarter);
+        boolean canEdit = canEditClass(user, selectedClass.getId());
 
         model.addAttribute("user", user);
+        model.addAttribute("canEdit", canEdit);
         model.addAttribute("classes", classes);
         model.addAttribute("selectedClass", selectedClass);
         model.addAttribute("quarter", quarter);
-        model.addAttribute("dates", QUARTER_DATES_2027.get(quarter));
+        model.addAttribute("sabbath", activeSabbath);
+        model.addAttribute("sabbathDate", dates.get(activeSabbath - 1));
+        model.addAttribute("dates", dates);
         model.addAttribute("members", members);
-        model.addAttribute("attMap", attMap);
-        model.addAttribute("statMap", statMap);
+        model.addAttribute("sabbathAttMap", sabbathAttMap);
+        model.addAttribute("currentStat", currentStat);
         return "sekolah-sabat";
     }
 
     @PostMapping("/sekolah-sabat/save")
     public String saveSekolahSabat(@RequestParam Long classId,
                                    @RequestParam int quarter,
+                                   @RequestParam int sabbath,
                                    @RequestParam Map<String, String> params,
                                    Authentication auth) {
         AppUser user = getCurrentUser(auth);
-        SabbathClass sc = ("GURU_KELAS".equals(user.getRole()) && user.getSabbathClass() != null)
-                ? user.getSabbathClass()
-                : classRepo.findById(classId).orElseThrow();
+        if (!canEditClass(user, classId)) {
+            return "redirect:/sekolah-sabat?classId=" + classId + "&quarter=" + quarter + "&sabbath=" + sabbath + "&readonly=true";
+        }
 
+        SabbathClass sc = classRepo.findById(classId).orElseThrow();
+        final int sab = sabbath;
         List<Member> members = memberRepo.findBySabbathClassAndStatusOrderByListOrderAsc(sc, "ACTIVE");
         for (Member m : members) {
-            for (int w = 1; w <= 13; w++) {
-                String val = params.getOrDefault("att_" + m.getId() + "_" + w, "");
-                AttendanceRecord rec = attendanceRepo.findByMemberAndYearAndQuarterAndSabbathNum(m, 2027, quarter, w)
-                        .orElseGet(() -> {
-                            AttendanceRecord r = new AttendanceRecord();
-                            r.setMember(m);
-                            r.setYear(2027);
-                            r.setQuarter(quarter);
-                            r.setSabbathNum(w);
-                            return r;
-                        });
-                rec.setStatus(val);
-                attendanceRepo.save(rec);
-            }
-        }
-
-        for (int w = 1; w <= 13; w++) {
-            final int sab = w;
-            int tetamu = parseIntSafe(params.get("tetamu_" + sab));
-            WeeklyClassStat st = statRepo.findBySabbathClassAndYearAndQuarterAndSabbathNum(sc, 2027, quarter, sab)
+            String val = params.getOrDefault("att_" + m.getId(), "");
+            AttendanceRecord rec = attendanceRepo.findByMemberAndYearAndQuarterAndSabbathNum(m, 2027, quarter, sab)
                     .orElseGet(() -> {
-                        WeeklyClassStat s = new WeeklyClassStat();
-                        s.setSabbathClass(sc);
-                        s.setYear(2027);
-                        s.setQuarter(quarter);
-                        s.setSabbathNum(sab);
-                        return s;
+                        AttendanceRecord r = new AttendanceRecord();
+                        r.setMember(m);
+                        r.setYear(2027);
+                        r.setQuarter(quarter);
+                        r.setSabbathNum(sab);
+                        return r;
                     });
-            st.setTetamuCount(tetamu);
-            statRepo.save(st);
+            rec.setStatus(val);
+            attendanceRepo.save(rec);
         }
 
-        return "redirect:/sekolah-sabat?classId=" + sc.getId() + "&quarter=" + quarter + "&saved=true";
+        int tetamu = parseIntSafe(params.get("tetamuCount"));
+        WeeklyClassStat st = statRepo.findBySabbathClassAndYearAndQuarterAndSabbathNum(sc, 2027, quarter, sab)
+                .orElseGet(() -> {
+                    WeeklyClassStat s = new WeeklyClassStat();
+                    s.setSabbathClass(sc);
+                    s.setYear(2027);
+                    s.setQuarter(quarter);
+                    s.setSabbathNum(sab);
+                    return s;
+                });
+        st.setTetamuCount(tetamu);
+        statRepo.save(st);
+
+        return "redirect:/sekolah-sabat?classId=" + sc.getId() + "&quarter=" + quarter + "&sabbath=" + sab + "&saved=true";
     }
 
+    @PostMapping("/sekolah-sabat/reset")
+    public String resetSekolahSabat(@RequestParam Long classId,
+                                    @RequestParam int quarter,
+                                    @RequestParam int sabbath,
+                                    Authentication auth) {
+        AppUser user = getCurrentUser(auth);
+        if (!canEditClass(user, classId)) {
+            return "redirect:/sekolah-sabat?classId=" + classId + "&quarter=" + quarter + "&sabbath=" + sabbath + "&readonly=true";
+        }
+
+        SabbathClass sc = classRepo.findById(classId).orElseThrow();
+        List<Member> members = memberRepo.findBySabbathClassAndStatusOrderByListOrderAsc(sc, "ACTIVE");
+        for (Member m : members) {
+            attendanceRepo.findByMemberAndYearAndQuarterAndSabbathNum(m, 2027, quarter, sabbath)
+                    .ifPresent(rec -> {
+                        rec.setStatus("");
+                        attendanceRepo.save(rec);
+                    });
+        }
+
+        statRepo.findBySabbathClassAndYearAndQuarterAndSabbathNum(sc, 2027, quarter, sabbath)
+                .ifPresent(st -> {
+                    st.setTetamuCount(0);
+                    statRepo.save(st);
+                });
+
+        return "redirect:/sekolah-sabat?classId=" + classId + "&quarter=" + quarter + "&sabbath=" + sabbath + "&reset=true";
+    }
+
+    @PostMapping("/sekolah-sabat/add-member")
+    public String addMemberInline(@RequestParam String fullName,
+                                  @RequestParam(required = false) Integer age,
+                                  @RequestParam Long classId,
+                                  @RequestParam int quarter,
+                                  @RequestParam int sabbath,
+                                  Authentication auth) {
+        AppUser user = getCurrentUser(auth);
+        if (!canEditClass(user, classId)) {
+            return "redirect:/sekolah-sabat?classId=" + classId + "&quarter=" + quarter + "&sabbath=" + sabbath + "&readonly=true";
+        }
+
+        SabbathClass sc = classRepo.findById(classId).orElseThrow();
+        List<Member> existing = memberRepo.findBySabbathClassOrderByListOrderAsc(sc);
+        Member m = new Member();
+        m.setFullName(fullName.trim());
+        m.setAge(age);
+        m.setSabbathClass(sc);
+        m.setListOrder(existing.size() + 1);
+        m.setStatus("ACTIVE");
+        memberRepo.save(m);
+
+        return "redirect:/sekolah-sabat?classId=" + classId + "&quarter=" + quarter + "&sabbath=" + sabbath + "&memberAdded=true";
+    }
+
+    @PostMapping("/sekolah-sabat/update-member")
+    public String updateMemberInline(@RequestParam Long memberId,
+                                     @RequestParam String fullName,
+                                     @RequestParam(required = false) Integer age,
+                                     @RequestParam(required = false) Long targetClassId,
+                                     @RequestParam Long classId,
+                                     @RequestParam int quarter,
+                                     @RequestParam int sabbath,
+                                     Authentication auth) {
+        AppUser user = getCurrentUser(auth);
+        if (!canEditClass(user, classId)) {
+            return "redirect:/sekolah-sabat?classId=" + classId + "&quarter=" + quarter + "&sabbath=" + sabbath + "&readonly=true";
+        }
+
+        Member m = memberRepo.findById(memberId).orElseThrow();
+        m.setFullName(fullName.trim());
+        m.setAge(age);
+
+        if (targetClassId != null && !targetClassId.equals(m.getSabbathClass().getId())) {
+            SabbathClass newClass = classRepo.findById(targetClassId).orElseThrow();
+            List<Member> targetMembers = memberRepo.findBySabbathClassOrderByListOrderAsc(newClass);
+            m.setSabbathClass(newClass);
+            m.setListOrder(targetMembers.size() + 1);
+        }
+
+        memberRepo.save(m);
+        return "redirect:/sekolah-sabat?classId=" + classId + "&quarter=" + quarter + "&sabbath=" + sabbath + "&updated=true";
+    }
+
+    @PostMapping("/sekolah-sabat/delete-member")
+    public String deleteMemberInline(@RequestParam Long memberId,
+                                     @RequestParam Long classId,
+                                     @RequestParam int quarter,
+                                     @RequestParam int sabbath,
+                                     Authentication auth) {
+        AppUser user = getCurrentUser(auth);
+        if (!canEditClass(user, classId)) {
+            return "redirect:/sekolah-sabat?classId=" + classId + "&quarter=" + quarter + "&sabbath=" + sabbath + "&readonly=true";
+        }
+
+        memberRepo.findById(memberId).ifPresent(m -> {
+            m.setStatus("INACTIVE");
+            memberRepo.save(m);
+        });
+        return "redirect:/sekolah-sabat?classId=" + classId + "&quarter=" + quarter + "&sabbath=" + sabbath + "&deleted=true";
+    }
+
+    // ==================== 2. PELAYANAN PERIBADI ====================
     @GetMapping("/pelayanan-peribadi")
-    public String pelayananPeribadi(@RequestParam(defaultValue = "0") Long classId,
+    public String pelayananPeribadi(@RequestParam(required = false) Long classId,
                                     @RequestParam(defaultValue = "1") int quarter,
                                     Authentication auth, Model model) {
         AppUser user = getCurrentUser(auth);
         List<SabbathClass> classes = classRepo.findAll();
 
-        if ("GURU_KELAS".equals(user.getRole()) && user.getSabbathClass() != null) {
-            classId = user.getSabbathClass().getId();
+        if (classId == null) {
+            if ("GURU_KELAS".equals(user.getRole()) && user.getSabbathClass() != null) {
+                classId = user.getSabbathClass().getId();
+            } else {
+                classId = 0L;
+            }
         }
         SabbathClass selectedClass = classId == 0 ? null : classRepo.findById(classId).orElse(null);
 
@@ -217,7 +344,10 @@ public class WebController {
             for (int w = 0; w < 13; w++) ksnTotals[r] += ksnMatrix[r][w];
         }
 
+        boolean canEdit = selectedClass != null && canEditClass(user, selectedClass.getId());
+
         model.addAttribute("user", user);
+        model.addAttribute("canEdit", canEdit);
         model.addAttribute("classes", classes);
         model.addAttribute("selectedClassId", classId);
         model.addAttribute("selectedClass", selectedClass);
@@ -225,9 +355,7 @@ public class WebController {
         model.addAttribute("dates", QUARTER_DATES_2027.get(quarter));
         model.addAttribute("pmItems", PM_ITEMS);
         model.addAttribute("ksnItems", KSN_ITEMS);
-        model.addAttribute("aggregatedMatrix", matrix);
         model.addAttribute("classMatrix", matrix);
-        model.addAttribute("aggregatedKsn", ksnMatrix);
         model.addAttribute("classKsn", ksnMatrix);
         model.addAttribute("rowTotals", rowTotals);
         model.addAttribute("ksnTotals", ksnTotals);
@@ -240,10 +368,11 @@ public class WebController {
                                         @RequestParam Map<String, String> params,
                                         Authentication auth) {
         AppUser user = getCurrentUser(auth);
-        SabbathClass sc = ("GURU_KELAS".equals(user.getRole()) && user.getSabbathClass() != null)
-                ? user.getSabbathClass()
-                : classRepo.findById(classId).orElseThrow();
+        if (classId == null || classId == 0L || !canEditClass(user, classId)) {
+            return "redirect:/pelayanan-peribadi?classId=" + classId + "&quarter=" + quarter + "&readonly=true";
+        }
 
+        SabbathClass sc = classRepo.findById(classId).orElseThrow();
         for (int w = 1; w <= 13; w++) {
             final int sab = w;
             WeeklyClassStat st = statRepo.findBySabbathClassAndYearAndQuarterAndSabbathNum(sc, 2027, quarter, sab)
@@ -272,6 +401,37 @@ public class WebController {
         return "redirect:/pelayanan-peribadi?classId=" + sc.getId() + "&quarter=" + quarter + "&saved=true";
     }
 
+    @PostMapping("/pelayanan-peribadi/reset")
+    public String resetPelayananPeribadi(@RequestParam Long classId,
+                                         @RequestParam int quarter,
+                                         Authentication auth) {
+        AppUser user = getCurrentUser(auth);
+        if (classId == null || classId == 0L || !canEditClass(user, classId)) {
+            return "redirect:/pelayanan-peribadi?classId=" + classId + "&quarter=" + quarter + "&readonly=true";
+        }
+
+        SabbathClass sc = classRepo.findById(classId).orElseThrow();
+        for (int w = 1; w <= 13; w++) {
+            statRepo.findBySabbathClassAndYearAndQuarterAndSabbathNum(sc, 2027, quarter, w)
+                    .ifPresent(st -> {
+                        st.setPmDilatih(0);
+                        st.setPmPenginjilan(0);
+                        st.setPmSeminar(0);
+                        st.setPmPelajaranAlkitab(0);
+                        st.setPmBaptisan(0);
+                        st.setPmRisalah(0);
+                        st.setPmMasyarakat(0);
+                        st.setKsnPendaftaran(0);
+                        st.setKsnTamatan(0);
+                        st.setKsnBaptisan(0);
+                        statRepo.save(st);
+                    });
+        }
+
+        return "redirect:/pelayanan-peribadi?classId=" + classId + "&quarter=" + quarter + "&reset=true";
+    }
+
+    // ==================== 3. LAPORAN PASTOR ====================
     @GetMapping("/laporan-pastor")
     public String laporanPastor(@RequestParam(defaultValue = "1") int quarter,
                                 Authentication auth, Model model) {
@@ -285,9 +445,17 @@ public class WebController {
         for (int q = 1; q <= 4; q++) {
             final int qVal = q;
             for (int sab : new int[]{2, 7}) {
-                long ssH = allAtt.stream().filter(a -> a.getQuarter() == qVal && a.getSabbathNum() == sab && "H".equals(a.getStatus())).count();
-                int ssT = allStats.stream().filter(s -> s.getQuarter() == qVal && s.getSabbathNum() == sab).mapToInt(WeeklyClassStat::getTetamuCount).sum();
-                PerbaktianRecord pr = perbaktianRepo.findByYearAndQuarterAndSabbathNum(2027, qVal, sab).orElse(new PerbaktianRecord());
+                long ssH = allAtt.stream()
+                        .filter(a -> a.getQuarter() == qVal && a.getSabbathNum() == sab && "H".equals(a.getStatus()))
+                        .count();
+                int ssT = allStats.stream()
+                        .filter(s -> s.getQuarter() == qVal && s.getSabbathNum() == sab)
+                        .mapToInt(WeeklyClassStat::getTetamuCount)
+                        .sum();
+                PerbaktianRecord pr = perbaktianRepo.findByYearAndQuarterAndSabbathNum(2027, qVal, sab)
+                        .orElse(new PerbaktianRecord());
+                QuarterlyReportMeta qMeta = metaRepo.findByYearAndQuarter(2027, qVal)
+                        .orElse(new QuarterlyReportMeta());
 
                 Map<String, Object> row = new LinkedHashMap<>();
                 row.put("quarter", qVal);
@@ -299,6 +467,7 @@ public class WebController {
                 row.put("perbAnggota", pr.getAnggotaCount());
                 row.put("perbTetamu", pr.getTetamuCount());
                 row.put("perbTotal", pr.getAnggotaCount() + pr.getTetamuCount());
+                row.put("catatan", (qMeta.getPastorRemarks() != null && !qMeta.getPastorRemarks().isBlank()) ? qMeta.getPastorRemarks() : "-");
                 rows.add(row);
 
                 grandSsH += (int) ssH;
@@ -313,6 +482,7 @@ public class WebController {
         QuarterlyReportMeta meta = metaRepo.findByYearAndQuarter(2027, quarter).orElse(new QuarterlyReportMeta());
 
         model.addAttribute("user", user);
+        model.addAttribute("canEdit", canEditReports(user));
         model.addAttribute("quarter", quarter);
         model.addAttribute("rows", rows);
         model.addAttribute("grandSsH", grandSsH);
@@ -333,7 +503,13 @@ public class WebController {
                                     @RequestParam(defaultValue = "0") int tetamuSab2,
                                     @RequestParam(defaultValue = "0") int anggotaSab7,
                                     @RequestParam(defaultValue = "0") int tetamuSab7,
-                                    @RequestParam(required = false) String pastorRemarks) {
+                                    @RequestParam(required = false) String pastorRemarks,
+                                    Authentication auth) {
+        AppUser user = getCurrentUser(auth);
+        if (!canEditReports(user)) {
+            return "redirect:/laporan-pastor?quarter=" + quarter + "&readonly=true";
+        }
+
         savePerbaktian(quarter, 2, anggotaSab2, tetamuSab2);
         savePerbaktian(quarter, 7, anggotaSab7, tetamuSab7);
 
@@ -347,6 +523,30 @@ public class WebController {
         metaRepo.save(meta);
 
         return "redirect:/laporan-pastor?quarter=" + quarter + "&saved=true";
+    }
+
+    @PostMapping("/laporan-pastor/reset")
+    public String resetLaporanPastor(@RequestParam int quarter, Authentication auth) {
+        AppUser user = getCurrentUser(auth);
+        if (!canEditReports(user)) {
+            return "redirect:/laporan-pastor?quarter=" + quarter + "&readonly=true";
+        }
+
+        for (int sab : new int[]{2, 7}) {
+            perbaktianRepo.findByYearAndQuarterAndSabbathNum(2027, quarter, sab)
+                    .ifPresent(pr -> {
+                        pr.setAnggotaCount(0);
+                        pr.setTetamuCount(0);
+                        perbaktianRepo.save(pr);
+                    });
+        }
+
+        metaRepo.findByYearAndQuarter(2027, quarter).ifPresent(meta -> {
+            meta.setPastorRemarks("");
+            metaRepo.save(meta);
+        });
+
+        return "redirect:/laporan-pastor?quarter=" + quarter + "&reset=true";
     }
 
     private void savePerbaktian(int quarter, int sabbathNum, int anggota, int tetamu) {
@@ -363,6 +563,7 @@ public class WebController {
         perbaktianRepo.save(pr);
     }
 
+    // ==================== 4. LAPORAN SETIAUSAHA ====================
     @GetMapping("/laporan-setiausaha")
     public String laporanSetiausaha(@RequestParam(defaultValue = "1") int quarter,
                                     Authentication auth, Model model) {
@@ -370,40 +571,50 @@ public class WebController {
         long baseMembers = memberRepo.countByStatus("ACTIVE");
         List<AttendanceRecord> allAttendance = attendanceRepo.findAll();
 
-        for (int q = 1; q <= 4; q++) {
-            final int qVal = q;
-            List<MembershipMovement> movs = movementRepo.findByYearAndQuarter(2027, qVal);
-            long tambah = movs.stream().filter(m -> List.of("BAPTISAN", "PENGAKUAN_IMAN", "PINDAH_MASUK").contains(m.getMovementType())).count();
-            long kurang = movs.stream().filter(m -> List.of("PINDAH_KELUAR", "KEMATIAN", "MURTAD", "HILANG").contains(m.getMovementType())).count();
-            long totalA = baseMembers + tambah - kurang;
+        List<MembershipMovement> activeMovs = movementRepo.findByYearAndQuarter(2027, quarter);
+        long baptisanCount = activeMovs.stream().filter(m -> "BAPTISAN".equals(m.getMovementType())).count();
+        long pengakuanCount = activeMovs.stream().filter(m -> "PENGAKUAN_IMAN".equals(m.getMovementType())).count();
+        long pindahMasukCount = activeMovs.stream().filter(m -> "PINDAH_MASUK".equals(m.getMovementType())).count();
+        long jumlahMasuk = baptisanCount + pengakuanCount + pindahMasukCount;
 
-            long ssPresent = allAttendance.stream().filter(a -> a.getQuarter() == qVal && "H".equals(a.getStatus())).count();
-            long distinctSabs = allAttendance.stream().filter(a -> a.getQuarter() == qVal && a.getStatus() != null && !a.getStatus().isEmpty())
-                    .map(AttendanceRecord::getSabbathNum).distinct().count();
-            double avgB = distinctSabs > 0 ? (double) ssPresent / distinctSabs : 0.0;
+        long pindahKeluarCount = activeMovs.stream().filter(m -> "PINDAH_KELUAR".equals(m.getMovementType())).count();
+        long murtadCount = activeMovs.stream().filter(m -> "MURTAD".equals(m.getMovementType())).count();
+        long kematianCount = activeMovs.stream().filter(m -> "KEMATIAN".equals(m.getMovementType())).count();
+        long hilangCount = activeMovs.stream().filter(m -> "HILANG".equals(m.getMovementType())).count();
+        long jumlahDigugurkan = pindahKeluarCount + murtadCount + kematianCount + hilangCount;
 
-            List<PerbaktianRecord> pRecs = perbaktianRepo.findByYearAndQuarter(2027, qVal);
-            double avgC = pRecs.isEmpty() ? 0.0 : pRecs.stream().mapToInt(r -> r.getAnggotaCount() + r.getTetamuCount()).average().orElse(0.0);
-            double composite = (totalA + avgB + avgC) / 3.0;
+        long totalA = baseMembers + jumlahMasuk - jumlahDigugurkan;
 
-            Map<String, Object> qData = new HashMap<>();
-            qData.put("base", baseMembers);
-            qData.put("tambah", tambah);
-            qData.put("kurang", kurang);
-            qData.put("totalA", totalA);
-            qData.put("avgB", String.format("%.1f", avgB));
-            qData.put("avgC", String.format("%.1f", avgC));
-            qData.put("composite", String.format("%.1f", composite));
-            model.addAttribute("q" + qVal, qData);
-        }
+        long ssPresent = allAttendance.stream().filter(a -> a.getQuarter() == quarter && "H".equals(a.getStatus())).count();
+        long distinctSabs = allAttendance.stream().filter(a -> a.getQuarter() == quarter && a.getStatus() != null && !a.getStatus().isEmpty())
+                .map(AttendanceRecord::getSabbathNum).distinct().count();
+        double avgB = distinctSabs > 0 ? (double) ssPresent / distinctSabs : 0.0;
+
+        List<PerbaktianRecord> pRecs = perbaktianRepo.findByYearAndQuarter(2027, quarter);
+        double avgC = pRecs.isEmpty() ? 0.0 : pRecs.stream().mapToInt(r -> r.getAnggotaCount() + r.getTetamuCount()).average().orElse(0.0);
+        double composite = (totalA + avgB + avgC) / 3.0;
 
         QuarterlyReportMeta currentMeta = metaRepo.findByYearAndQuarter(2027, quarter).orElse(new QuarterlyReportMeta());
-        List<MembershipMovement> movements = movementRepo.findByYearAndQuarter(2027, quarter);
 
         model.addAttribute("user", user);
+        model.addAttribute("canEdit", canEditReports(user));
         model.addAttribute("quarter", quarter);
+        model.addAttribute("baseMembers", baseMembers);
+        model.addAttribute("baptisanCount", baptisanCount);
+        model.addAttribute("pengakuanCount", pengakuanCount);
+        model.addAttribute("pindahMasukCount", pindahMasukCount);
+        model.addAttribute("jumlahMasuk", jumlahMasuk);
+        model.addAttribute("pindahKeluarCount", pindahKeluarCount);
+        model.addAttribute("murtadCount", murtadCount);
+        model.addAttribute("kematianCount", kematianCount);
+        model.addAttribute("hilangCount", hilangCount);
+        model.addAttribute("jumlahDigugurkan", jumlahDigugurkan);
+        model.addAttribute("totalA", totalA);
+        model.addAttribute("avgB", String.format("%.1f", avgB));
+        model.addAttribute("avgC", String.format("%.1f", avgC));
+        model.addAttribute("composite", String.format("%.1f", composite));
         model.addAttribute("currentMeta", currentMeta);
-        model.addAttribute("movements", movements);
+        model.addAttribute("movements", activeMovs);
         return "laporan-setiausaha";
     }
 
@@ -411,7 +622,13 @@ public class WebController {
     public String saveSetiausahaMeta(@RequestParam int quarter,
                                      @RequestParam(defaultValue = "0") int anggotaBerbakti,
                                      @RequestParam(defaultValue = "0") int anggotaTidakAktif,
-                                     @RequestParam(defaultValue = "0") int jumlahKeluarga) {
+                                     @RequestParam(defaultValue = "0") int jumlahKeluarga,
+                                     Authentication auth) {
+        AppUser user = getCurrentUser(auth);
+        if (!canEditReports(user)) {
+            return "redirect:/laporan-setiausaha?quarter=" + quarter + "&readonly=true";
+        }
+
         QuarterlyReportMeta meta = metaRepo.findByYearAndQuarter(2027, quarter).orElseGet(() -> {
             QuarterlyReportMeta m = new QuarterlyReportMeta();
             m.setYear(2027);
@@ -430,7 +647,13 @@ public class WebController {
                               @RequestParam String fullName,
                               @RequestParam String movementType,
                               @RequestParam(required = false) String movementDate,
-                              @RequestParam(required = false) String churchNote) {
+                              @RequestParam(required = false) String churchNote,
+                              Authentication auth) {
+        AppUser user = getCurrentUser(auth);
+        if (!canEditReports(user)) {
+            return "redirect:/laporan-setiausaha?quarter=" + quarter + "&readonly=true";
+        }
+
         MembershipMovement mm = new MembershipMovement();
         mm.setYear(2027);
         mm.setQuarter(quarter);
@@ -443,17 +666,79 @@ public class WebController {
     }
 
     @PostMapping("/laporan-setiausaha/delete-movement")
-    public String deleteMovement(@RequestParam Long movementId, @RequestParam int quarter) {
+    public String deleteMovement(@RequestParam Long movementId,
+                                 @RequestParam int quarter,
+                                 Authentication auth) {
+        AppUser user = getCurrentUser(auth);
+        if (!canEditReports(user)) {
+            return "redirect:/laporan-setiausaha?quarter=" + quarter + "&readonly=true";
+        }
+
         movementRepo.deleteById(movementId);
         return "redirect:/laporan-setiausaha?quarter=" + quarter + "&deleted=true";
     }
 
+    @PostMapping("/laporan-setiausaha/save-signatures")
+    public String saveSetiausahaSignatures(@RequestParam int quarter,
+                                           @RequestParam(required = false) String secretarySignature,
+                                           @RequestParam(required = false) String pastorSignature,
+                                           Authentication auth) {
+        AppUser user = getCurrentUser(auth);
+        if (!canEditReports(user)) {
+            return "redirect:/laporan-setiausaha?quarter=" + quarter + "&readonly=true";
+        }
+
+        QuarterlyReportMeta meta = metaRepo.findByYearAndQuarter(2027, quarter).orElseGet(() -> {
+            QuarterlyReportMeta m = new QuarterlyReportMeta();
+            m.setYear(2027);
+            m.setQuarter(quarter);
+            return m;
+        });
+
+        if (secretarySignature != null && !secretarySignature.isBlank()) {
+            meta.setSecretarySignature(secretarySignature);
+        }
+        if (pastorSignature != null && !pastorSignature.isBlank()) {
+            meta.setPastorSignature(pastorSignature);
+        }
+        metaRepo.save(meta);
+
+        return "redirect:/laporan-setiausaha?quarter=" + quarter + "&saved=true";
+    }
+
+    @PostMapping("/laporan-setiausaha/reset")
+    public String resetLaporanSetiausaha(@RequestParam int quarter, Authentication auth) {
+        AppUser user = getCurrentUser(auth);
+        if (!canEditReports(user)) {
+            return "redirect:/laporan-setiausaha?quarter=" + quarter + "&readonly=true";
+        }
+
+        List<MembershipMovement> movs = movementRepo.findByYearAndQuarter(2027, quarter);
+        movementRepo.deleteAll(movs);
+
+        metaRepo.findByYearAndQuarter(2027, quarter).ifPresent(meta -> {
+            meta.setAnggotaBerbakti(0);
+            meta.setAnggotaTidakAktif(0);
+            meta.setJumlahKeluarga(0);
+            meta.setSecretarySignature(null);
+            meta.setPastorSignature(null);
+            metaRepo.save(meta);
+        });
+
+        return "redirect:/laporan-setiausaha?quarter=" + quarter + "&reset=true";
+    }
+
+    // ==================== 5. PANEL ADMIN & MASTER RESET ====================
     @GetMapping("/admin")
     public String adminPanel(Authentication auth, Model model) {
         AppUser user = getCurrentUser(auth);
+        List<Member> activeMembers = memberRepo.findAll().stream()
+                .filter(m -> !"INACTIVE".equalsIgnoreCase(m.getStatus()))
+                .toList();
+
         model.addAttribute("user", user);
         model.addAttribute("classes", classRepo.findAll());
-        model.addAttribute("members", memberRepo.findAll());
+        model.addAttribute("members", activeMembers);
         model.addAttribute("users", userRepo.findAll());
         return "admin";
     }
@@ -474,9 +759,26 @@ public class WebController {
         return "redirect:/admin?saved=true";
     }
 
+    @PostMapping("/admin/move-member")
+    public String moveMember(@RequestParam Long memberId,
+                             @RequestParam Long targetClassId) {
+        Member m = memberRepo.findById(memberId).orElseThrow();
+        if (!m.getSabbathClass().getId().equals(targetClassId)) {
+            SabbathClass newClass = classRepo.findById(targetClassId).orElseThrow();
+            List<Member> targetMembers = memberRepo.findBySabbathClassOrderByListOrderAsc(newClass);
+            m.setSabbathClass(newClass);
+            m.setListOrder(targetMembers.size() + 1);
+            memberRepo.save(m);
+        }
+        return "redirect:/admin?moved=true";
+    }
+
     @PostMapping("/admin/delete-member")
     public String deleteMember(@RequestParam Long memberId) {
-        memberRepo.deleteById(memberId);
+        memberRepo.findById(memberId).ifPresent(m -> {
+            m.setStatus("INACTIVE");
+            memberRepo.save(m);
+        });
         return "redirect:/admin?deleted=true";
     }
 
@@ -488,6 +790,61 @@ public class WebController {
         return "redirect:/admin?saved=true";
     }
 
+    @PostMapping("/admin/master-reset")
+    public String adminMasterReset(@RequestParam String targetSection) {
+        switch (targetSection) {
+            case "SEKOLAH_SABAT" -> {
+                attendanceRepo.deleteAll();
+                statRepo.findAll().forEach(st -> {
+                    st.setTetamuCount(0);
+                    statRepo.save(st);
+                });
+            }
+            case "PELAYANAN_PERIBADI" -> {
+                statRepo.findAll().forEach(st -> {
+                    st.setPmDilatih(0);
+                    st.setPmPenginjilan(0);
+                    st.setPmSeminar(0);
+                    st.setPmPelajaranAlkitab(0);
+                    st.setPmBaptisan(0);
+                    st.setPmRisalah(0);
+                    st.setPmMasyarakat(0);
+                    st.setKsnPendaftaran(0);
+                    st.setKsnTamatan(0);
+                    st.setKsnBaptisan(0);
+                    statRepo.save(st);
+                });
+            }
+            case "LAPORAN_PASTOR" -> {
+                perbaktianRepo.deleteAll();
+                metaRepo.findAll().forEach(m -> {
+                    m.setPastorRemarks("");
+                    metaRepo.save(m);
+                });
+            }
+            case "LAPORAN_SETIAUSAHA" -> {
+                movementRepo.deleteAll();
+                metaRepo.findAll().forEach(m -> {
+                    m.setAnggotaBerbakti(0);
+                    m.setAnggotaTidakAktif(0);
+                    m.setJumlahKeluarga(0);
+                    m.setSecretarySignature(null);
+                    m.setPastorSignature(null);
+                    metaRepo.save(m);
+                });
+            }
+            case "ALL_DATA" -> {
+                attendanceRepo.deleteAll();
+                statRepo.deleteAll();
+                perbaktianRepo.deleteAll();
+                movementRepo.deleteAll();
+                metaRepo.deleteAll();
+            }
+        }
+        return "redirect:/admin?masterReset=" + targetSection;
+    }
+
+    // ==================== 6. TUKAR KATA LALUAN & EXCEL ====================
     @GetMapping("/tukar-kata-laluan")
     public String tukarKataLaluanPage(Authentication auth, Model model) {
         model.addAttribute("user", getCurrentUser(auth));

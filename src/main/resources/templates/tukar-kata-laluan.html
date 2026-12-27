@@ -1,69 +1,97 @@
 <!DOCTYPE html>
-<html xmlns:th="http://thymeleaf.org" lang="ms">
+<html lang="ms" xmlns:th="http://thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Tukar Kata Laluan - Portal Kehadiran 27</title>
-    <link rel="manifest" href="/manifest.json">
-    <link rel="stylesheet" th:href="@{/style.css}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tukar Kata Laluan | SDA PKT 5</title>
+    <link rel="stylesheet" th:href="@{/style.css?v=5}">
 </head>
 <body>
 
 <div class="mission-masthead">
-    <div><strong>SABAH MISSION OF SEVENTH-DAY ADVENTISTS</strong> &bull; P.O. BOX 7, 89257 TAMPARULI, SABAH</div>
-    <div>JEMAAT: <strong>GEREJA SEVENTH-DAY ADVENTIST PKT 5, RANCANGAN SG. MANILA, SANDAKAN</strong></div>
+    <span>SABAH MISSION OF SEVENTH-DAY ADVENTISTS • P.O. BOX 7, 89257 TAMPARULI, SABAH</span>
+    <span>JEMAAT: GEREJA SEVENTH-DAY ADVENTIST PKT 5, RANCANGAN SG. MANILA, SANDAKAN</span>
 </div>
 
-<div class="navbar">
+<nav class="navbar">
     <div class="brand-box">
-        <img th:src="@{/images/sda-logo.png}" alt="Logo Gereja SDA" class="sda-logo-img">
+        <img th:src="@{/images/sda-logo.png}" alt="SDA Logo" class="sda-logo-img">
         <div>
-            <div class="brand-kicker">Mission of Seventh-day Adventists Sabah</div>
+            <div class="brand-kicker">MISSION OF SEVENTH-DAY ADVENTISTS SABAH</div>
             <div class="brand-title">GEREJA SEVENTH-DAY ADVENTIST PKT 5</div>
-            <div class="brand-sub">Tukar Kata Laluan Akaun &bull; Portal Kehadiran 27</div>
+            <div class="brand-sub">Tetapan Keselamatan Akaun • Portal Kehadiran 27</div>
         </div>
     </div>
     <div class="nav-links">
-        <a href="/sekolah-sabat" class="btn-nav">Sekolah Sabat</a>
-        <a href="/pelayanan-peribadi" class="btn-nav">Pelayanan Peribadi</a>
-        <a href="/laporan-pastor" class="btn-nav">Laporan Pastor</a>
-        <a href="/laporan-setiausaha" class="btn-nav">Laporan Setiausaha</a>
-        <a th:if="${user.role == 'ADMIN'}" href="/admin" class="btn-nav">Panel Admin</a>
+        <a th:href="@{/sekolah-sabat}" class="btn-nav">Sekolah Sabat</a>
+        <a th:href="@{/pelayanan-peribadi}" class="btn-nav">Pelayanan Peribadi</a>
+        <a th:href="@{/laporan-pastor}" class="btn-nav">Laporan Pastor</a>
+        <a th:href="@{/laporan-setiausaha}" class="btn-nav">Laporan Setiausaha</a>
+        <a th:if="${user.role == 'ADMIN'}" th:href="@{/admin}" class="btn-nav">Panel Admin</a>
         <form th:action="@{/logout}" method="post" style="display:inline;">
-            <button type="submit" class="btn-nav" style="background:rgba(220,38,38,0.28);border-color:rgba(248,113,113,0.45);">Keluar</button>
+            <button type="submit" class="btn-nav" style="background:rgba(179,38,30,0.55); border-color:#F2B8B5;">Keluar</button>
         </form>
     </div>
-</div>
+</nav>
 
-<div class="wide-container" style="max-width:540px;">
-
-    <div class="doc-ref-bar">
-        <div>
-            <div class="doc-ref-title">KEMASKINI KATA LALUAN PENGGUNA</div>
-            <div class="doc-ref-meta" th:text="'Akaun Aktif: ' + ${user.username} + ' (' + ${user.role} + ')'">Akaun Aktif: admin</div>
-        </div>
+<div class="wide-container" style="max-width:520px; margin-top:32px;">
+    <div th:if="${param.saved}" class="alert-success" style="text-align:center;">
+        Kata laluan baru anda telah berjaya disimpan!
     </div>
 
-    <div th:if="${param.saved}" class="alert-success">
-        Kata laluan baru anda telah berjaya dikemaskini.
-    </div>
-
-    <div class="card">
-        <form th:action="@{/tukar-kata-laluan}" method="post">
-            <div class="form-group">
-                <label class="form-label" for="newPassword">Kata Laluan Baru</label>
-                <input type="password" id="newPassword" name="newPassword" class="form-control"
-                       placeholder="Masukkan kata laluan baru..." minlength="4" required autofocus>
+    <div class="card" style="padding:28px 26px; border-radius:24px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:18px;">
+            <div>
+                <h2 style="font-size:19px; font-weight:800; color:#1D1B20;">Tukar Kata Laluan</h2>
+                <p style="font-size:12.5px; color:#49454F; margin-top:2px;">Kemaskini kata laluan akaun anda</p>
             </div>
-            <button type="submit" class="btn-save" style="width:100%;">Simpan Kata Laluan Baru</button>
+            <span class="doc-ref-tag" th:text="'Akaun: ' + ${user.username}">Akaun: admin</span>
+        </div>
+
+        <form th:action="@{/tukar-kata-laluan}" method="post" onsubmit="return validatePass()">
+            <div class="form-group">
+                <label class="form-label">Kata Laluan Baru</label>
+                <input type="password"
+                       id="newPassword"
+                       name="newPassword"
+                       class="form-control"
+                       placeholder="Masukkan kata laluan baru..."
+                       minlength="4"
+                       required>
+            </div>
+
+            <div class="form-group" style="margin-bottom:20px;">
+                <label class="form-label">Sahkan Kata Laluan Baru</label>
+                <input type="password"
+                       id="confirmPassword"
+                       class="form-control"
+                       placeholder="Ulang kata laluan baru..."
+                       minlength="4"
+                       required>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                <a th:href="@{/}" class="btn-nav" style="background:#E8DEF8; color:#1D192B; border-color:#CAC4D0;">Kembali</a>
+                <button type="submit" class="btn-save">Simpan Kata Laluan</button>
+            </div>
         </form>
     </div>
-
 </div>
 
-<div class="official-footer">
-    <div>&copy; 2027 <strong>Gereja Seventh-day Adventist Pkt 5</strong>, Rancangan Sg. Manila, Sandakan &bull; Portal Kehadiran 27</div>
-</div>
+<footer class="official-footer">
+    © 2027 Gereja Seventh-Day Adventist PKT 5, Rancangan Sg. Manila, Sandakan • Portal Kehadiran 27
+</footer>
 
+<script>
+    function validatePass() {
+        const p1 = document.getElementById('newPassword').value;
+        const p2 = document.getElementById('confirmPassword').value;
+        if (p1 !== p2) {
+            alert('Kata laluan baru dan pengesahan kata laluan tidak sepadan!');
+            return false;
+        }
+        return true;
+    }
+</script>
 </body>
 </html>

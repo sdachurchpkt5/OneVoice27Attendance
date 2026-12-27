@@ -1,34 +1,60 @@
 <!DOCTYPE html>
-<html xmlns:th="http://thymeleaf.org" lang="ms">
+<html lang="ms" xmlns:th="http://thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Laporan Pastor Daerah 2027 - Portal Kehadiran 27</title>
-    <link rel="manifest" href="/manifest.json">
-    <link rel="stylesheet" th:href="@{/style.css}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Pastor 2027 | SDA PKT 5</title>
+    <link rel="stylesheet" th:href="@{/style.css?v=5}">
     <style>
         .table-scroll-wrap {
-            overflow-x: auto !important;
-            -webkit-overflow-scrolling: touch !important;
-            width: 100% !important;
-            display: block !important;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 16px;
+        }
+        .excel-group-ss {
+            background: #EDE9FE !important;
+            color: #3730A3 !important;
+            border-bottom: 1.5px solid #C4B5FD !important;
+        }
+        .excel-group-perb {
+            background: #E0F2FE !important;
+            color: #0369A1 !important;
+            border-bottom: 1.5px solid #BAE6FD !important;
+        }
+        .excel-grand-row td {
+            background: linear-gradient(135deg, #F3E8FF, #E0E7FF) !important;
+            color: #1E1B4B !important;
+            font-weight: 800 !important;
+            border-top: 2px solid #6D28D9 !important;
+            font-size: 13.5px;
+        }
+        .sig-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1.5px dashed #CBD5E1;
+        }
+        .sig-box {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 16px;
+            padding: 14px 18px;
+        }
+        .sig-line {
+            margin-top: 36px;
+            border-bottom: 1.5px solid #64748B;
+            width: 85%;
         }
         @media (max-width: 768px) {
-            .table-scroll-wrap table {
-                width: max-content !important;
+            .pastor-table th, .pastor-table td {
+                padding: 9px 10px !important;
+                font-size: 12px !important;
+                white-space: nowrap;
             }
-            .table-scroll-wrap th:first-child,
-            .table-scroll-wrap td:first-child {
-                position: sticky;
-                left: 0;
-                z-index: 2;
-                background: #FFFFFF;
-                min-width: 95px !important;
-                max-width: 110px !important;
-            }
-            .table-scroll-wrap thead th:first-child {
-                background: #1E1B4B !important;
-                z-index: 3;
+            .swipe-hint {
+                display: block !important;
             }
         }
     </style>
@@ -36,164 +62,178 @@
 <body>
 
 <div class="mission-masthead">
-    <div><strong>SABAH MISSION OF SEVENTH-DAY ADVENTISTS</strong> &bull; P.O. BOX 7, 89257 TAMPARULI, SABAH</div>
-    <div>JEMAAT: <strong>GEREJA SEVENTH-DAY ADVENTIST PKT 5, RANCANGAN SG. MANILA, SANDAKAN</strong></div>
+    <span>SABAH MISSION OF SEVENTH-DAY ADVENTISTS • P.O. BOX 7, 89257 TAMPARULI, SABAH</span>
+    <span>JEMAAT: GEREJA SEVENTH-DAY ADVENTIST PKT 5, RANCANGAN SG. MANILA, SANDAKAN</span>
 </div>
 
-<div class="navbar">
+<nav class="navbar">
     <div class="brand-box">
-        <img th:src="@{/images/sda-logo.png}" alt="Logo Gereja SDA" class="sda-logo-img">
+        <img th:src="@{/images/sda-logo.png}" alt="SDA Logo" class="sda-logo-img">
         <div>
-            <div class="brand-kicker">Mission of Seventh-day Adventists Sabah</div>
+            <div class="brand-kicker">MISSION OF SEVENTH-DAY ADVENTISTS SABAH</div>
             <div class="brand-title">GEREJA SEVENTH-DAY ADVENTIST PKT 5</div>
-            <div class="brand-sub">Laporan Kehadiran Pastor Daerah &bull; Tahun 2027</div>
+            <div class="brand-sub">Laporan Kehadiran Sekolah Sabat &amp; Perbaktian II (Pastor) • Tahun 2027</div>
         </div>
     </div>
     <div class="nav-links">
-        <a th:href="@{'/sekolah-sabat?quarter=' + ${quarter}}" class="btn-nav">Sekolah Sabat</a>
-        <a th:href="@{'/pelayanan-peribadi?quarter=' + ${quarter}}" class="btn-nav">Pelayanan Peribadi</a>
-        <a th:href="@{'/laporan-setiausaha?quarter=' + ${quarter}}" class="btn-nav">Laporan Setiausaha</a>
-        <a th:if="${user.role == 'ADMIN'}" href="/admin" class="btn-nav">Panel Admin</a>
-        <a th:href="@{'/export-excel?quarter=' + ${quarter}}" class="btn-nav" style="background:rgba(13,148,136,0.35);border-color:#2DD4BF;">Muat Turun Excel</a>
-        <button type="button" onclick="window.print()" class="btn-nav">Cetak Laporan</button>
+        <a th:href="@{/sekolah-sabat(quarter=${quarter})}" class="btn-nav">Sekolah Sabat</a>
+        <a th:href="@{/pelayanan-peribadi(quarter=${quarter})}" class="btn-nav">Pelayanan Peribadi</a>
+        <a th:href="@{/laporan-setiausaha(quarter=${quarter})}" class="btn-nav">Laporan Setiausaha</a>
+        <a th:if="${user.role == 'ADMIN'}" th:href="@{/admin}" class="btn-nav">Panel Admin</a>
+        <a th:href="@{/tukar-kata-laluan}" class="btn-nav">Kata Laluan</a>
+        <a th:href="@{/export-excel(quarter=${quarter})}" class="btn-nav" style="background:rgba(13,148,136,0.55); border-color:#5EEAD4;">Muat Turun Excel</a>
+        <button type="button" onclick="window.print()" class="btn-nav">Cetak</button>
         <form th:action="@{/logout}" method="post" style="display:inline;">
-            <button type="submit" class="btn-nav" style="background:rgba(220,38,38,0.28);border-color:rgba(248,113,113,0.45);">Keluar</button>
+            <button type="submit" class="btn-nav" style="background:rgba(179,38,30,0.55); border-color:#F2B8B5;">Keluar</button>
         </form>
     </div>
-</div>
+</nav>
 
 <div class="wide-container">
-
-    <div class="print-letterhead">
-        <h2>SABAH MISSION OF SEVENTH-DAY ADVENTISTS</h2>
-        <div>P.O. BOX 7, 89257 TAMPARULI, SABAH</div>
-        <h3>LAPORAN KEHADIRAN SEKOLAH SABAT &amp; PERBAKTIAN II — PASTOR JEFFIANUS (2027)</h3>
-    </div>
+    <div th:if="${param.saved}" class="alert-success">Laporan Pastor berjaya disimpan!</div>
+    <div th:if="${param.reset}" class="alert-error">Input Perbaktian II &amp; Catatan Pastor bagi kuartal ini telah ditetapkan semula (Reset) kepada 0!</div>
+    <div th:if="${param.readonly}" class="alert-error">Mod Paparan Sahaja: Hanya Admin &amp; Setiausaha boleh mengemaskini laporan ini.</div>
 
     <div class="doc-ref-bar">
         <div>
-            <div class="doc-ref-title">KEPADA: PASTOR JEFFIANUS (PASTOR DAERAH RANCANGAN SG. MANILA, SANDAKAN)</div>
-            <div class="doc-ref-meta">REKOD KEHADIRAN SABAT KE-2 &amp; SABAT KE-7 (KUARTAL 1 – KUARTAL 4, 2027)</div>
+            <div class="doc-ref-title">LAPORAN KEHADIRAN SEKOLAH SABAT &amp; PERBAKTIAN II (SABAT KE-2 &amp; SABAT KE-7)</div>
+            <div class="doc-ref-meta">KEPADA: <strong>PASTOR JEFFIANUS</strong> (PASTOR DAERAH RANCANGAN SG. MANILA, SANDAKAN) • TAHUN 2027</div>
         </div>
-        <div class="no-print">
-            <form method="get" action="/laporan-pastor">
-                <select name="quarter" class="form-control" onchange="this.form.submit()" style="font-weight:700;color:#6D28D9;">
-                    <option value="1" th:selected="${quarter == 1}">Kuartal 1 (Jan - Mac 2027)</option>
-                    <option value="2" th:selected="${quarter == 2}">Kuartal 2 (Apr - Jun 2027)</option>
-                    <option value="3" th:selected="${quarter == 3}">Kuartal 3 (Jul - Sep 2027)</option>
-                    <option value="4" th:selected="${quarter == 4}">Kuartal 4 (Okt - Dis 2027)</option>
-                </select>
-            </form>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span th:if="${!canEdit}" class="doc-ref-tag" style="background:#FEF3C7; color:#92400E; border-color:#FCD34D;">MOD PAPARAN SAHAJA</span>
+            <span class="doc-ref-tag" th:text="'Log Masuk: ' + ${user.username}">Log Masuk: admin</span>
         </div>
     </div>
 
-    <div th:if="${param.saved}" class="alert-success">Rekod kehadiran Perbaktian II &amp; catatan Pastor telah berjaya disimpan.</div>
-
-    <!-- Jadual Ringkasan Sabat ke-2 & Sabat ke-7 -->
-    <div class="card" style="padding:0;overflow:hidden;">
+    <!-- Main Excel Table -->
+    <div class="card" style="padding:0; overflow:hidden;">
         <div class="section-banner">
-            <span>RINGKASAN KEHADIRAN SEKOLAH SABAT &amp; PERBAKTIAN II (TAHUN 2027)</span>
+            <span>JADUAL REKOD KEHADIRAN SABAT KE-2 &amp; SABAT KE-7 — TAHUN 2027</span>
         </div>
+        <div style="padding:18px 20px;">
+            <div class="swipe-hint no-print" style="display:none; font-size:11.5px; color:#6750A4; font-weight:700; margin-bottom:8px;">
+                ↔ Leret jadual ke kiri / kanan untuk melihat semua lajur
+            </div>
+            <div class="table-scroll-wrap">
+                <table class="pastor-table">
+                    <thead>
+                    <tr>
+                        <th rowspan="2" style="text-align:center;">KUARTAL</th>
+                        <th rowspan="2" style="text-align:center;">SABAT</th>
+                        <th rowspan="2" style="text-align:center;">TARIKH (2027)</th>
+                        <th colspan="3" class="excel-group-ss" style="text-align:center;">KEHADIRAN SEKOLAH SABAT (AUTOMATIK DARI SEMUA KELAS)</th>
+                        <th colspan="3" class="excel-group-perb" style="text-align:center;">KEHADIRAN PERBAKTIAN II (INPUT MANUAL)</th>
+                        <th rowspan="2" style="text-align:left; min-width:160px;">CATATAN</th>
+                    </tr>
+                    <tr>
+                        <th class="excel-group-ss" style="text-align:center;">ANGGOTA (H)</th>
+                        <th class="excel-group-ss" style="text-align:center;">TETAMU</th>
+                        <th class="excel-group-ss" style="text-align:center;">JUMLAH SEK. SABAT</th>
+                        <th class="excel-group-perb" style="text-align:center;">ANGGOTA</th>
+                        <th class="excel-group-perb" style="text-align:center;">TETAMU</th>
+                        <th class="excel-group-perb" style="text-align:center;">JUMLAH PERBAKTIAN II</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="r : ${rows}" style="text-align:center;">
+                        <td style="font-weight:700;" th:text="'Kuartal ' + ${r.quarter}">Kuartal 1</td>
+                        <td style="font-weight:600;" th:text="'Sabat ke-' + ${r.sabbathNum}">Sabat ke-2</td>
+                        <td th:text="${r.date}">09/01/2027</td>
+                        <td th:text="${r.ssH}">0</td>
+                        <td th:text="${r.ssT}">0</td>
+                        <td style="font-weight:800; color:#3730A3;" th:text="${r.ssTotal}">0</td>
+                        <td th:text="${r.perbAnggota}">0</td>
+                        <td th:text="${r.perbTetamu}">0</td>
+                        <td style="font-weight:800; color:#0369A1;" th:text="${r.perbTotal}">0</td>
+                        <td style="text-align:left; font-size:12.5px; color:#475569;" th:text="${r.catatan}">-</td>
+                    </tr>
+                    <tr class="excel-grand-row" style="text-align:center;">
+                        <td colspan="3" style="text-align:right; padding-right:16px;">JUMLAH KESELURUHAN TAHUN 2027</td>
+                        <td th:text="${grandSsH}">0</td>
+                        <td th:text="${grandSsT}">0</td>
+                        <td th:text="${grandSsTotal}">0</td>
+                        <td th:text="${grandPerbA}">0</td>
+                        <td th:text="${grandPerbT}">0</td>
+                        <td th:text="${grandPerbTotal}">0</td>
+                        <td></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
 
-        <div class="table-scroll-wrap">
-            <table>
-                <thead>
-                <tr>
-                    <th rowspan="2" style="text-align:center;">KUARTAL</th>
-                    <th rowspan="2" style="text-align:center;">SABAT</th>
-                    <th rowspan="2" style="text-align:center;">TARIKH (2027)</th>
-                    <th colspan="3" style="background:#0F766E;text-align:center;">KEHADIRAN SEKOLAH SABAT (AUTOMATIK)</th>
-                    <th colspan="3" style="background:#581C87;text-align:center;">KEHADIRAN PERBAKTIAN II (MANUAL)</th>
-                </tr>
-                <tr>
-                    <th style="background:#115E59;text-align:center;">Anggota (H)</th>
-                    <th style="background:#115E59;text-align:center;">Tetamu</th>
-                    <th style="background:#115E59;text-align:center;">Jumlah</th>
-                    <th style="background:#4C1D95;text-align:center;">Anggota</th>
-                    <th style="background:#4C1D95;text-align:center;">Tetamu</th>
-                    <th style="background:#4C1D95;text-align:center;">Jumlah</th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr th:each="r : ${rows}">
-                    <td style="text-align:center;font-weight:700;" th:text="'Kuartal ' + ${r.quarter}">Kuartal 1</td>
-                    <td style="text-align:center;font-weight:700;color:#BE185D;" th:text="'Sabat ke-' + ${r.sabbathNum}">Sabat ke-2</td>
-                    <td style="text-align:center;" th:text="${r.date}">09/01/2027</td>
-                    <td style="text-align:center;font-weight:600;" th:text="${r.ssH}">0</td>
-                    <td style="text-align:center;" th:text="${r.ssT}">0</td>
-                    <td style="text-align:center;font-weight:800;background:#CCFBF1;color:#0F766E;" th:text="${r.ssTotal}">0</td>
-                    <td style="text-align:center;font-weight:600;" th:text="${r.perbAnggota}">0</td>
-                    <td style="text-align:center;" th:text="${r.perbTetamu}">0</td>
-                    <td style="text-align:center;font-weight:800;background:#F3E8FF;color:#581C87;" th:text="${r.perbTotal}">0</td>
-                </tr>
-                <tr style="background:#EDE9FE;font-weight:800;">
-                    <td colspan="3" style="text-align:center;">JUMLAH KESELURUHAN TAHUN 2027</td>
-                    <td style="text-align:center;" th:text="${grandSsH}">0</td>
-                    <td style="text-align:center;" th:text="${grandSsT}">0</td>
-                    <td style="text-align:center;color:#0F766E;" th:text="${grandSsTotal}">0</td>
-                    <td style="text-align:center;" th:text="${grandPerbA}">0</td>
-                    <td style="text-align:center;" th:text="${grandPerbT}">0</td>
-                    <td style="text-align:center;color:#581C87;" th:text="${grandPerbTotal}">0</td>
-                </tr>
-                </tbody>
-            </table>
+            <!-- Signature Block -->
+            <div class="sig-grid">
+                <div class="sig-box">
+                    <div style="font-size:11px; font-weight:800; color:#64748B; text-transform:uppercase;">Disediakan Oleh (Setiausaha Gereja):</div>
+                    <div style="font-size:14px; font-weight:800; color:#0F172A; margin-top:4px;">Elder Caley Dawai</div>
+                    <div class="sig-line"></div>
+                    <div style="font-size:11px; color:#64748B; margin-top:5px;">Tandatangan &amp; Cop Rasmi</div>
+                </div>
+                <div class="sig-box">
+                    <div style="font-size:11px; font-weight:800; color:#64748B; text-transform:uppercase;">Diterima &amp; Disahkan Oleh (Pastor Daerah):</div>
+                    <div style="font-size:14px; font-weight:800; color:#0F172A; margin-top:4px;">Pastor Jeffianus</div>
+                    <div class="sig-line"></div>
+                    <div style="font-size:11px; color:#64748B; margin-top:5px;">Tandatangan Pastor Daerah</div>
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- Borang Input Perbaktian II & Catatan Kuartal Semasa -->
+    <!-- Input Form -->
     <div class="card no-print">
-        <h3 style="color:#160B33;margin-bottom:14px;">Kemaskini Kehadiran Perbaktian II &amp; Catatan (Kuartal <span th:text="${quarter}">1</span>)</h3>
+        <form method="get" th:action="@{/laporan-pastor}" style="margin-bottom:16px; max-width:280px;">
+            <label class="form-label">Pilih Kuartal untuk Paparan / Kemaskini</label>
+            <select name="quarter" class="form-control" onchange="this.form.submit()">
+                <option value="1" th:selected="${quarter == 1}">Kuartal 1 (Jan - Mac)</option>
+                <option value="2" th:selected="${quarter == 2}">Kuartal 2 (Apr - Jun)</option>
+                <option value="3" th:selected="${quarter == 3}">Kuartal 3 (Jul - Sep)</option>
+                <option value="4" th:selected="${quarter == 4}">Kuartal 4 (Okt - Dis)</option>
+            </select>
+        </form>
+
         <form th:action="@{/laporan-pastor/save}" method="post">
             <input type="hidden" name="quarter" th:value="${quarter}">
-
-            <div class="split-grid-2">
-                <div style="border:1px solid #CBD5E1;border-radius:10px;padding:14px;background:#F8FAFC;">
-                    <div style="font-weight:800;color:#BE185D;margin-bottom:10px;">Sabat ke-2 (Kuartal <span th:text="${quarter}">1</span>)</div>
-                    <div class="sub-grid-2a">
-                        <div class="form-group">
-                            <label class="form-label">Anggota Perbaktian II</label>
-                            <input type="number" name="anggotaSab2" min="0" th:value="${qSab2.anggotaCount}" class="form-control">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Tetamu Perbaktian II</label>
-                            <input type="number" name="tetamuSab2" min="0" th:value="${qSab2.tetamuCount}" class="form-control">
-                        </div>
-                    </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px;">
+                <div class="form-group">
+                    <label class="form-label">Sabat Ke-2: Anggota Perbaktian II</label>
+                    <input type="number" name="anggotaSab2" class="form-control" th:value="${qSab2.anggotaCount}" min="0" th:disabled="${!canEdit}">
                 </div>
-
-                <div style="border:1px solid #CBD5E1;border-radius:10px;padding:14px;background:#F8FAFC;">
-                    <div style="font-weight:800;color:#BE185D;margin-bottom:10px;">Sabat ke-7 (Kuartal <span th:text="${quarter}">1</span>)</div>
-                    <div class="sub-grid-2a">
-                        <div class="form-group">
-                            <label class="form-label">Anggota Perbaktian II</label>
-                            <input type="number" name="anggotaSab7" min="0" th:value="${qSab7.anggotaCount}" class="form-control">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Tetamu Perbaktian II</label>
-                            <input type="number" name="tetamuSab7" min="0" th:value="${qSab7.tetamuCount}" class="form-control">
-                        </div>
-                    </div>
+                <div class="form-group">
+                    <label class="form-label">Sabat Ke-2: Tetamu Perbaktian II</label>
+                    <input type="number" name="tetamuSab2" class="form-control" th:value="${qSab2.tetamuCount}" min="0" th:disabled="${!canEdit}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Sabat Ke-7: Anggota Perbaktian II</label>
+                    <input type="number" name="anggotaSab7" class="form-control" th:value="${qSab7.anggotaCount}" min="0" th:disabled="${!canEdit}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Sabat Ke-7: Tetamu Perbaktian II</label>
+                    <input type="number" name="tetamuSab7" class="form-control" th:value="${qSab7.tetamuCount}" min="0" th:disabled="${!canEdit}">
                 </div>
             </div>
 
-            <div class="form-group" style="margin-top:14px;">
-                <label class="form-label">Catatan / Ulasan untuk Pastor Daerah (Kuartal <span th:text="${quarter}">1</span>)</label>
-                <textarea name="pastorRemarks" rows="3" class="form-control"
-                          placeholder="Masukkan catatan tambahan untuk Pastor Jeffianus..."
-                          th:text="${currentMeta.pastorRemarks}"></textarea>
+            <div class="form-group">
+                <label class="form-label">Catatan / Ulasan Pastor (Kuartal <span th:text="${quarter}">1</span>)</label>
+                <textarea name="pastorRemarks" rows="3" class="form-control" th:text="${currentMeta.pastorRemarks}" th:disabled="${!canEdit}"></textarea>
             </div>
 
-            <div style="text-align:right;">
+            <div th:if="${canEdit}" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <button type="button" class="btn-danger no-print" onclick="if(confirm('Reset input Perbaktian II & Catatan Pastor bagi Kuartal ini?')) document.getElementById('resetPastorForm').submit();">
+                    Reset Kuartal Ini
+                </button>
                 <button type="submit" class="btn-save">Simpan Laporan Pastor</button>
             </div>
         </form>
+
+        <!-- Hidden Reset Form -->
+        <form id="resetPastorForm" th:action="@{/laporan-pastor/reset}" method="post" style="display:none;">
+            <input type="hidden" name="quarter" th:value="${quarter}">
+        </form>
     </div>
-
 </div>
 
-<div class="official-footer">
-    <div>&copy; 2027 <strong>Gereja Seventh-day Adventist Pkt 5</strong>, Rancangan Sg. Manila, Sandakan &bull; Portal Kehadiran 27</div>
-</div>
-
+<footer class="official-footer">
+    © 2027 Gereja Seventh-Day Adventist PKT 5, Rancangan Sg. Manila, Sandakan • Portal Kehadiran 27
+</footer>
 </body>
 </html>
