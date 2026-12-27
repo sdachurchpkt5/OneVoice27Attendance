@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Rekod Kehadiran Sekolah Sabat 2027 - Portal Kehadiran 27</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<div class="mission-masthead">
+    <div><strong>SABAH MISSION OF SEVENTH-DAY ADVENTISTS</strong> &bull; P.O. BOX 7, 89257 TAMPARULI, SABAH</div>
+    <div>JEMAAT: <strong>GEREJA SEVENTH-DAY ADVENTIST PKT 5, RANCANGAN SG. MANILA, SANDAKAN</strong></div>
+</div>
+
+<div class="navbar">
+    <div class="brand-box">
+        <img th:src="@{/images/sda-logo.png}" alt="Logo Gereja SDA" class="sda-logo-img">
+        <div>
+            <div class="brand-kicker">Mission of Seventh-day Adventists Sabah</div>
+            <div class="brand-title">GEREJA SEVENTH-DAY ADVENTIST PKT 5</div>
+            <div class="brand-sub">Rekod Kehadiran Sekolah Sabat &bull; Tahun 2027</div>
+        </div>
+    </div>
+    <div class="nav-links">
+        <a th:href="@{'/pelayanan-peribadi?classId=' + ${selectedClass.id} + '&quarter=' + ${quarter}}" class="btn-nav">Pelayanan Peribadi</a>
+        <a th:href="@{'/laporan-pastor?quarter=' + ${quarter}}" class="btn-nav">Laporan Pastor</a>
+        <a th:href="@{'/laporan-setiausaha?quarter=' + ${quarter}}" class="btn-nav">Laporan Setiausaha</a>
+        <a th:if="${user.role == 'ADMIN'}" href="/admin" class="btn-nav">Panel Admin</a>
+        <a href="/tukar-kata-laluan" class="btn-nav">Kata Laluan</a>
+        <a th:href="@{'/export-excel?quarter=' + ${quarter}}" class="btn-nav" style="background:rgba(13,148,136,0.35);border-color:#2DD4BF;">Muat Turun Excel</a>
+        <button type="button" onclick="window.print()" class="btn-nav">Cetak</button>
+        <form th:action="@{/logout}" method="post" style="display:inline;">
+            <button type="submit" class="btn-nav" style="background:rgba(220,38,38,0.28);border-color:rgba(248,113,113,0.45);">Keluar</button>
+        </form>
+    </div>
+</div>
+
+<div class="wide-container">
+
+    <div class="print-letterhead">
+        <h2>SABAH MISSION OF SEVENTH-DAY ADVENTISTS</h2>
+        <div>GEREJA SEVENTH-DAY ADVENTIST PKT 5, SANDAKAN</div>
+        <h3 th:text="'REKOD KEHADIRAN SEKOLAH SABAT - ' + ${selectedClass.name.toUpperCase()} + ' (KUARTAL ' + ${quarter} + ' • 2027)'">REKOD KEHADIRAN</h3>
+    </div>
+
+    <div class="doc-ref-bar">
+        <div>
+            <div class="doc-ref-title" th:text="${selectedClass.name}">KELAS DEWASA 1</div>
+            <div class="doc-ref-meta">KUARTAL <span th:text="${quarter}">1</span> (2027) &bull; SOROTAN MERAH JAMBU = SABAT KE-2 &amp; KE-7 (LAPORAN PASTOR)</div>
+        </div>
+        <div>
+            <span class="doc-ref-tag" th:text="'Log Masuk: ' + ${user.username}">Log Masuk: admin</span>
+        </div>
+    </div>
+
+    <div th:if="${param.saved}" class="alert-success">Rekod kehadiran Sekolah Sabat &amp; bilangan tetamu telah berjaya disimpan.</div>
+
+    <!-- Penapis Kelas & Kuartal -->
+    <div class="card no-print">
+        <form method="get" action="/sekolah-sabat" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;align-items:end;">
+            <div class="form-group" style="margin:0;">
+                <label class="form-label">Tahun Rekod</label>
+                <select class="form-control" disabled>
+                    <option selected>2027 (Kuartal 1 – 4)</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+                <label class="form-label">Pilih Kelas Sekolah Sabat</label>
+                <select name="classId" class="form-control" onchange="this.form.submit()"
+                        th:disabled="${user.role == 'GURU_KELAS'}">
+                    <option th:each="c : ${classes}" th:value="${c.id}" th:text="${c.name}"
+                            th:selected="${c.id == selectedClass.id}"></option>
+                </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+                <label class="form-label">Kuartal (2027)</label>
+                <select name="quarter" class="form-control" onchange="this.form.submit()">
+                    <option value="1" th:selected="${quarter == 1}">Kuartal 1 (Jan - Mac)</option>
+                    <option value="2" th:selected="${quarter == 2}">Kuartal 2 (Apr - Jun)</option>
+                    <option value="3" th:selected="${quarter == 3}">Kuartal 3 (Jul - Sep)</option>
+                    <option value="4" th:selected="${quarter == 4}">Kuartal 4 (Okt - Dis)</option>
+                </select>
+            </div>
+        </form>
+    </div>
+
+    <!-- Jadual Kehadiran 13 Minggu -->
+    <div class="card" style="padding:0;overflow:hidden;">
+        <div class="section-banner">
+            <span th:text="'SENARAI ANGGOTA & KEHADIRAN MINGGUAN — ' + ${selectedClass.name.toUpperCase()}">SENARAI ANGGOTA</span>
+            <span style="font-size:11.5px;font-weight:600;color:#CCFBF1;">Klik H (Hadir) atau TH (Tidak Hadir); klik semula untuk kosongkan</span>
+        </div>
+
+        <form th:action="@{/sekolah-sabat/save}" method="post">
+            <input type="hidden" name="classId" th:value="${selectedClass.id}">
+            <input type="hidden" name="quarter" th:value="${quarter}">
+
+            <div class="table-scroll-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th style="text-align:left;min-width:200px;">Nama Anggota</th>
+                        <th style="text-align:center;width:60px;">Umur</th>
+                        <th th:each="d, iter : ${dates}"
+                            th:style="${iter.count == 2 || iter.count == 7} ? 'background:#BE185D;color:#FFFFFF;text-align:center;min-width:74px;' : 'background:#1E1B4B;color:#FFFFFF;text-align:center;min-width:74px;'">
+                            <div>S<span th:text="${iter.count}">1</span></div>
+                            <div style="font-size:11px;font-weight:500;" th:text="${d}">02/01/27</div>
+                        </th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="m, mStat : ${members}">
+                        <td style="font-weight:700;color:#0F172A;">
+                            <span style="color:#64748B;font-size:11.5px;margin-right:4px;" th:text="${mStat.count} + '.'">1.</span>
+                            <span th:text="${m.fullName}">Nama Anggota</span>
+                        </td>
+                        <td style="text-align:center;color:#475569;" th:text="${m.age != null ? m.age : '-'}">-</td>
+                        <td th:each="w : ${#numbers.sequence(1, 13)}"
+                            th:classappend="${w == 2 || w == 7} ? 'sabat-highlight' : ''"
+                            style="text-align:center;"
+                            th:with="key=${m.id + '_' + w}, curVal=${attMap[key] != null ? attMap[key] : ''}">
+                            <input type="hidden" th:id="'inp_' + ${key}" th:name="'att_' + ${key}" th:value="${curVal}">
+                            <div class="att-pill-group">
+                                <button type="button" class="att-pill"
+                                        th:id="'btnH_' + ${key}"
+                                        th:classappend="${curVal == 'H'} ? 'active-h' : ''"
+                                        th:onclick="'toggleAtt(\'' + ${key} + '\', \'H\')'">H</button>
+                                <button type="button" class="att-pill"
+                                        th:id="'btnTH_' + ${key}"
+                                        th:classappend="${curVal == 'TH'} ? 'active-th' : ''"
+                                        th:onclick="'toggleAtt(\'' + ${key} + '\', \'TH\')'">TH</button>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Baris Input Bilangan Tetamu Mingguan -->
+                    <tr style="background:#ECFDF5;font-weight:800;">
+                        <td colspan="2" style="color:#065F46;">BILANGAN TETAMU (PELAWAT)</td>
+                        <td th:each="w : ${#numbers.sequence(1, 13)}"
+                            th:classappend="${w == 2 || w == 7} ? 'sabat-highlight' : ''"
+                            style="text-align:center;">
+                            <input type="number" min="0" th:name="'tetamu_' + ${w}"
+                                   th:value="${statMap[w] != null ? statMap[w].tetamuCount : 0}"
+                                   class="form-control" style="width:56px;padding:4px;text-align:center;margin:0 auto;font-weight:700;">
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="no-print" style="padding:14px 18px;background:#F8FAFC;border-top:1px solid #E2E8F0;display:flex;justify-content:flex-end;">
+                <button type="submit" class="btn-save">Simpan Rekod Kehadiran</button>
+            </div>
+        </form>
+    </div>
+
+</div>
+
+<div class="official-footer">
+    <div>&copy; 2027 <strong>Gereja Seventh-day Adventist Pkt 5</strong>, Rancangan Sg. Manila, Sandakan &bull; Portal Kehadiran 27</div>
+</div>
+
+<script>
+    function toggleAtt(key, choice) {
+        const inp = document.getElementById('inp_' + key);
+        const btnH = document.getElementById('btnH_' + key);
+        const btnTH = document.getElementById('btnTH_' + key);
+        if (!inp) return;
+
+        if (inp.value === choice) {
+            inp.value = '';
+            btnH.classList.remove('active-h');
+            btnTH.classList.remove('active-th');
+        } else {
+            inp.value = choice;
+            btnH.classList.toggle('active-h', choice === 'H');
+            btnTH.classList.toggle('active-th', choice === 'TH');
+        }
+    }
+</script>
+</body>
+</html>

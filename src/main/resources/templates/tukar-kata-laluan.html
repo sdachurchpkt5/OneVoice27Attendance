@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Tukar Kata Laluan - Portal Kehadiran 27</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+
+<div class="mission-masthead">
+    <div><strong>SABAH MISSION OF SEVENTH-DAY ADVENTISTS</strong> &bull; P.O. BOX 7, 89257 TAMPARULI, SABAH</div>
+    <div>JEMAAT: <strong>GEREJA SEVENTH-DAY ADVENTIST PKT 5, RANCANGAN SG. MANILA, SANDAKAN</strong></div>
+</div>
+
+<div class="navbar">
+    <div class="brand-box">
+        <img th:src="@{/images/sda-logo.png}" alt="Logo Gereja SDA" class="sda-logo-img">
+        <div>
+            <div class="brand-kicker">Mission of Seventh-day Adventists Sabah</div>
+            <div class="brand-title">GEREJA SEVENTH-DAY ADVENTIST PKT 5</div>
+            <div class="brand-sub">Tukar Kata Laluan Akaun &bull; Portal Kehadiran 27</div>
+        </div>
+    </div>
+    <div class="nav-links">
+        <a href="/sekolah-sabat" class="btn-nav">Sekolah Sabat</a>
+        <a href="/pelayanan-peribadi" class="btn-nav">Pelayanan Peribadi</a>
+        <a href="/laporan-pastor" class="btn-nav">Laporan Pastor</a>
+        <a href="/laporan-setiausaha" class="btn-nav">Laporan Setiausaha</a>
+        <a th:if="${user.role == 'ADMIN'}" href="/admin" class="btn-nav">Panel Admin</a>
+        <form th:action="@{/logout}" method="post" style="display:inline;">
+            <button type="submit" class="btn-nav" style="background:rgba(220,38,38,0.28);border-color:rgba(248,113,113,0.45);">Keluar</button>
+        </form>
+    </div>
+</div>
+
+<div class="wide-container" style="max-width:540px;">
+
+    <div class="doc-ref-bar">
+        <div>
+            <div class="doc-ref-title">KEMASKINI KATA LALUAN PENGGUNA</div>
+            <div class="doc-ref-meta" th:text="'Akaun Aktif: ' + ${user.username} + ' (' + ${user.role} + ')'">Akaun Aktif: admin</div>
+        </div>
+    </div>
+
+    <div th:if="${param.saved}" class="alert-success">
+        Kata laluan baru anda telah berjaya dikemaskini.
+    </div>
+
+    <div class="card">
+        <form th:action="@{/tukar-kata-laluan}" method="post">
+            <div class="form-group">
+                <label class="form-label" for="newPassword">Kata Laluan Baru</label>
+                <input type="password" id="newPassword" name="newPassword" class="form-control"
+                       placeholder="Masukkan kata laluan baru..." minlength="4" required autofocus>
+            </div>
+            <button type="submit" class="btn-save" style="width:100%;">Simpan Kata Laluan Baru</button>
+        </form>
+    </div>
+
+</div>
+
+<div class="official-footer">
+    <div>&copy; 2027 <strong>Gereja Seventh-day Adventist Pkt 5</strong>, Rancangan Sg. Manila, Sandakan &bull; Portal Kehadiran 27</div>
+</div>
+
+</body>
+</html>

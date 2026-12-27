@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org" lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pelayanan Peribadi 2027 - Portal Kehadiran 27</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <style>
+        .table-scroll-wrap {
+            overflow-x: auto !important;
+            -webkit-overflow-scrolling: touch !important;
+            width: 100% !important;
+            display: block !important;
+        }
+        @media (max-width: 768px) {
+            .table-scroll-wrap table {
+                width: max-content !important;
+                border-collapse: collapse !important;
+            }
+            .table-scroll-wrap table th:first-child,
+            .table-scroll-wrap table td:first-child {
+                white-space: normal !important;
+                word-break: break-word !important;
+                overflow-wrap: break-word !important;
+                min-width: 145px !important;
+                max-width: 165px !important;
+                width: 155px !important;
+                line-height: 1.35 !important;
+                font-size: 12px !important;
+                padding: 8px !important;
+            }
+            .table-scroll-wrap table th:not(:first-child),
+            .table-scroll-wrap table td:not(:first-child) {
+                min-width: 58px !important;
+                padding: 6px 4px !important;
+                text-align: center !important;
+            }
+            .pm-input {
+                width: 46px !important;
+                padding: 5px 2px !important;
+                text-align: center !important;
+                font-size: 13px !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="mission-masthead">
+    <div><strong>SABAH MISSION OF SEVENTH-DAY ADVENTISTS</strong> &bull; P.O. BOX 7, 89257 TAMPARULI, SABAH</div>
+    <div>JEMAAT: <strong>GEREJA SEVENTH-DAY ADVENTIST PKT 5, RANCANGAN SG. MANILA, SANDAKAN</strong></div>
+</div>
+
+<div class="navbar">
+    <div class="brand-box">
+        <img th:src="@{/images/sda-logo.png}" alt="Logo Gereja SDA" class="sda-logo-img">
+        <div>
+            <div class="brand-kicker">Mission of Seventh-day Adventists Sabah</div>
+            <div class="brand-title">GEREJA SEVENTH-DAY ADVENTIST PKT 5</div>
+            <div class="brand-sub">Kad Laporan Pelayanan Peribadi &bull; Tahun 2027</div>
+        </div>
+    </div>
+    <div class="nav-links">
+        <a th:href="@{'/sekolah-sabat?quarter=' + ${quarter}}" class="btn-nav">Sekolah Sabat</a>
+        <a th:href="@{'/laporan-pastor?quarter=' + ${quarter}}" class="btn-nav">Laporan Pastor</a>
+        <a th:href="@{'/laporan-setiausaha?quarter=' + ${quarter}}" class="btn-nav">Laporan Setiausaha</a>
+        <a th:if="${user.role == 'ADMIN'}" href="/admin" class="btn-nav">Panel Admin</a>
+        <a th:href="@{'/export-excel?quarter=' + ${quarter}}" class="btn-nav" style="background:rgba(13,148,136,0.35);border-color:#2DD4BF;">Muat Turun Excel</a>
+        <button type="button" onclick="window.print()" class="btn-nav">Cetak Laporan</button>
+        <form th:action="@{/logout}" method="post" style="display:inline;">
+            <button type="submit" class="btn-nav" style="background:rgba(220,38,38,0.28);border-color:rgba(248,113,113,0.45);">Keluar</button>
+        </form>
+    </div>
+</div>
+
+<div class="wide-container">
+
+    <div class="doc-ref-bar">
+        <div>
+            <div class="doc-ref-title" th:text="${selectedClass != null ? selectedClass.name : 'SEMUA KELAS (KESELURUHAN JEMAAT)'}">SEMUA KELAS (KESELURUHAN JEMAAT)</div>
+            <div class="doc-ref-meta">KUARTAL <span th:text="${quarter}">1</span> (TAHUN REKOD: 2027)</div>
+        </div>
+    </div>
+
+    <div th:if="${param.saved}" class="alert-success">Rekod Pelayanan Peribadi telah berjaya disimpan.</div>
+
+    <!-- Penapis Kelas & Kuartal -->
+    <div class="card no-print">
+        <form method="get" action="/pelayanan-peribadi" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;align-items:end;">
+            <div class="form-group" style="margin:0;">
+                <label class="form-label">Tahun Rekod</label>
+                <select class="form-control" disabled>
+                    <option selected>2027 (Kuartal 1–4)</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+                <label class="form-label">Tapis Mengikut Kelas</label>
+                <select name="classId" class="form-control" onchange="this.form.submit()"
+                        th:disabled="${user.role == 'GURU_KELAS'}">
+                    <option value="0" th:selected="${selectedClassId == 0}">SEMUA KELAS (KESELURUHAN JEMAAT)</option>
+                    <option th:each="c : ${classes}" th:value="${c.id}" th:text="${c.name}" th:selected="${selectedClassId == c.id}"></option>
+                </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+                <label class="form-label">Kuartal (2027)</label>
+                <select name="quarter" class="form-control" onchange="this.form.submit()">
+                    <option value="1" th:selected="${quarter == 1}">Kuartal 1 (Jan - Mac)</option>
+                    <option value="2" th:selected="${quarter == 2}">Kuartal 2 (Apr - Jun)</option>
+                    <option value="3" th:selected="${quarter == 3}">Kuartal 3 (Jul - Sep)</option>
+                    <option value="4" th:selected="${quarter == 4}">Kuartal 4 (Okt - Dis)</option>
+                </select>
+            </div>
+        </form>
+    </div>
+
+    <!-- Jadual Kad Laporan Pelayanan Peribadi -->
+    <div class="card" style="padding:0;overflow:hidden;">
+        <div class="section-banner">
+            <span>KAD LAPORAN PELAYANAN PERIBADI &mdash; KUARTAL <span th:text="${quarter}">1</span> (2027)</span>
+        </div>
+
+        <form th:action="@{/pelayanan-peribadi/save}" method="post">
+            <input type="hidden" name="classId" th:value="${selectedClassId}">
+            <input type="hidden" name="quarter" th:value="${quarter}">
+
+            <div class="table-scroll-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th style="background:#0F766E;color:#FFFFFF;text-align:left;">SAYA TELAH MEMBUAT BAHAGIAN KU MINGGU INI</th>
+                        <th th:each="d, iter : ${dates}"
+                            th:style="${iter.count == 2 || iter.count == 7} ? 'background:#BE185D;color:#FFFFFF;text-align:center;' : 'background:#1E1B4B;color:#FFFFFF;text-align:center;'">
+                            <div>S<span th:text="${iter.count}">1</span></div>
+                            <div style="font-size:11px;font-weight:500;" th:text="${d}">02/01/27</div>
+                        </th>
+                        <th style="background:#581C87;color:#FFFFFF;text-align:center;">JUMLAH</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="item, itemStat : ${pmItems}">
+                        <td style="font-weight:600;color:#0F172A;" th:text="${item}">1. Bil. Anggota dilatih Minggu Ini</td>
+                        <td th:each="w : ${#numbers.sequence(1, 13)}" style="text-align:center;">
+                                <span th:if="${selectedClassId == 0}" style="font-weight:700;"
+                                      th:text="${aggregatedMatrix[itemStat.index][w - 1]}">0</span>
+                            <input th:if="${selectedClassId != 0}" type="number" min="0"
+                                   th:name="'pm_' + ${itemStat.index} + '_' + ${w}"
+                                   th:value="${classMatrix[itemStat.index][w - 1]}"
+                                   class="form-control pm-input" style="width:54px;padding:4px;text-align:center;">
+                        </td>
+                        <td style="text-align:center;font-weight:800;background:#F3E8FF;color:#581C87;"
+                            th:text="${rowTotals[itemStat.index]}">0</td>
+                    </tr>
+
+                    <tr>
+                        <td colspan="15" style="background:#4C1D95;color:#FFFFFF;font-weight:800;letter-spacing:0.5px;">
+                            KURSUS SUARA NUBUATAN
+                        </td>
+                    </tr>
+
+                    <tr th:each="kItem, kStat : ${ksnItems}">
+                        <td style="font-weight:600;color:#0F172A;" th:text="${kItem}">1. Pendaftaran</td>
+                        <td th:each="w : ${#numbers.sequence(1, 13)}" style="text-align:center;">
+                                <span th:if="${selectedClassId == 0}" style="font-weight:700;"
+                                      th:text="${aggregatedKsn[kStat.index][w - 1]}">0</span>
+                            <input th:if="${selectedClassId != 0}" type="number" min="0"
+                                   th:name="'ksn_' + ${kStat.index} + '_' + ${w}"
+                                   th:value="${classKsn[kStat.index][w - 1]}"
+                                   class="form-control pm-input" style="width:54px;padding:4px;text-align:center;">
+                        </td>
+                        <td style="text-align:center;font-weight:800;background:#F3E8FF;color:#581C87;"
+                            th:text="${ksnTotals[kStat.index]}">0</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="padding:12px 16px;background:#FEF9C3;border-top:1px solid #FDE047;font-size:12.5px;color:#713F12;">
+                <strong>PERHATIAN:</strong> Sila rujuk muka surat 9 &amp; 10, sebagai panduan jika kurang jelas dengan butiran yang terdapat dalam kolum PERKARA di atas.
+            </div>
+
+            <div th:if="${selectedClassId != 0}" class="no-print" style="padding:14px 16px;text-align:right;background:#F8FAFC;border-top:1px solid #E2E8F0;">
+                <button type="submit" class="btn-save">Simpan Kad Pelayanan Peribadi</button>
+            </div>
+        </form>
+    </div>
+
+</div>
+
+<div class="official-footer">
+    <div>&copy; 2027 <strong>Gereja Seventh-day Adventist Pkt 5</strong>, Rancangan Sg. Manila, Sandakan &bull; Portal Kehadiran 27</div>
+</div>
+
+</body>
+</html>
