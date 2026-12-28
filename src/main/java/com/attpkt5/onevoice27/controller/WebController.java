@@ -132,6 +132,40 @@ public class WebController {
                 .findBySabbathClassAndYearAndQuarterAndSabbathNum(selectedClass, 2027, quarter, activeSabbath)
                 .orElse(new WeeklyClassStat());
 
+        int[] pmWeekVals = new int[]{
+                currentStat.getPmDilatih(),
+                currentStat.getPmPenginjilan(),
+                currentStat.getPmSeminar(),
+                currentStat.getPmPelajaranAlkitab(),
+                currentStat.getPmBaptisan(),
+                currentStat.getPmRisalah(),
+                currentStat.getPmMasyarakat()
+        };
+        int[] ksnWeekVals = new int[]{
+                currentStat.getKsnPendaftaran(),
+                currentStat.getKsnTamatan(),
+                currentStat.getKsnBaptisan()
+        };
+
+        int[] pmQuarterTotals = new int[7];
+        int[] ksnQuarterTotals = new int[3];
+        List<WeeklyClassStat> qStats = statRepo.findByYearAndQuarter(2027, quarter);
+        for (WeeklyClassStat st : qStats) {
+            if (st.getSabbathClass() != null && st.getSabbathClass().getId().equals(selectedClass.getId())) {
+                pmQuarterTotals[0] += st.getPmDilatih();
+                pmQuarterTotals[1] += st.getPmPenginjilan();
+                pmQuarterTotals[2] += st.getPmSeminar();
+                pmQuarterTotals[3] += st.getPmPelajaranAlkitab();
+                pmQuarterTotals[4] += st.getPmBaptisan();
+                pmQuarterTotals[5] += st.getPmRisalah();
+                pmQuarterTotals[6] += st.getPmMasyarakat();
+
+                ksnQuarterTotals[0] += st.getKsnPendaftaran();
+                ksnQuarterTotals[1] += st.getKsnTamatan();
+                ksnQuarterTotals[2] += st.getKsnBaptisan();
+            }
+        }
+
         List<String> dates = QUARTER_DATES_2027.get(quarter);
         boolean canEdit = canEditClass(user, selectedClass.getId());
 
@@ -146,6 +180,12 @@ public class WebController {
         model.addAttribute("members", members);
         model.addAttribute("sabbathAttMap", sabbathAttMap);
         model.addAttribute("currentStat", currentStat);
+        model.addAttribute("pmItems", PM_ITEMS);
+        model.addAttribute("ksnItems", KSN_ITEMS);
+        model.addAttribute("pmWeekVals", pmWeekVals);
+        model.addAttribute("ksnWeekVals", ksnWeekVals);
+        model.addAttribute("pmQuarterTotals", pmQuarterTotals);
+        model.addAttribute("ksnQuarterTotals", ksnQuarterTotals);
         return "sekolah-sabat";
     }
 
@@ -189,6 +229,19 @@ public class WebController {
                     return s;
                 });
         st.setTetamuCount(tetamu);
+        if (params.containsKey("pm_0")) {
+            st.setPmDilatih(parseIntSafe(params.get("pm_0")));
+            st.setPmPenginjilan(parseIntSafe(params.get("pm_1")));
+            st.setPmSeminar(parseIntSafe(params.get("pm_2")));
+            st.setPmPelajaranAlkitab(parseIntSafe(params.get("pm_3")));
+            st.setPmBaptisan(parseIntSafe(params.get("pm_4")));
+            st.setPmRisalah(parseIntSafe(params.get("pm_5")));
+            st.setPmMasyarakat(parseIntSafe(params.get("pm_6")));
+
+            st.setKsnPendaftaran(parseIntSafe(params.get("ksn_0")));
+            st.setKsnTamatan(parseIntSafe(params.get("ksn_1")));
+            st.setKsnBaptisan(parseIntSafe(params.get("ksn_2")));
+        }
         statRepo.save(st);
 
         return "redirect:/sekolah-sabat?classId=" + sc.getId() + "&quarter=" + quarter + "&sabbath=" + sab + "&saved=true";
@@ -217,6 +270,35 @@ public class WebController {
         statRepo.findBySabbathClassAndYearAndQuarterAndSabbathNum(sc, 2027, quarter, sabbath)
                 .ifPresent(st -> {
                     st.setTetamuCount(0);
+                    statRepo.save(st);
+                });
+
+        return "redirect:/sekolah-sabat?classId=" + classId + "&quarter=" + quarter + "&sabbath=" + sabbath + "&reset=true";
+    }
+
+    @PostMapping("/sekolah-sabat/reset-pm")
+    public String resetSekolahSabatPm(@RequestParam Long classId,
+                                      @RequestParam int quarter,
+                                      @RequestParam int sabbath,
+                                      Authentication auth) {
+        AppUser user = getCurrentUser(auth);
+        if (!canEditClass(user, classId)) {
+            return "redirect:/sekolah-sabat?classId=" + classId + "&quarter=" + quarter + "&sabbath=" + sabbath + "&readonly=true";
+        }
+
+        SabbathClass sc = classRepo.findById(classId).orElseThrow();
+        statRepo.findBySabbathClassAndYearAndQuarterAndSabbathNum(sc, 2027, quarter, sabbath)
+                .ifPresent(st -> {
+                    st.setPmDilatih(0);
+                    st.setPmPenginjilan(0);
+                    st.setPmSeminar(0);
+                    st.setPmPelajaranAlkitab(0);
+                    st.setPmBaptisan(0);
+                    st.setPmRisalah(0);
+                    st.setPmMasyarakat(0);
+                    st.setKsnPendaftaran(0);
+                    st.setKsnTamatan(0);
+                    st.setKsnBaptisan(0);
                     statRepo.save(st);
                 });
 
