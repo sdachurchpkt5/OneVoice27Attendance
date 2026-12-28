@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://thymeleaf.org" lang="ms">
+<html xmlns:th="http://www.thymeleaf.org" lang="ms">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -100,8 +100,8 @@
 
         <form th:action="@{/borang-a/save}" method="post">
             <input type="hidden" name="quarter" th:value="${quarter}">
-            <div style="display:grid;grid-template-columns:195px 14px minmax(250px,400px);gap:6px 8px;align-items:center;margin-bottom:14px;font-size:12.5px;">
-                <div style="font-weight:700;">Wilayah &amp; Daerah &amp; Gereja</div><div style="font-weight:800;">:</div><input type="text" class="m3-input" value="Sandakan / Gereja SDA PKT 5 Rancangan Sg. Manila" disabled>
+            <div style="display:grid;grid-template-columns:minmax(115px,195px) 10px 1fr;gap:6px 6px;align-items:center;margin-bottom:14px;font-size:12px;">
+            <div style="font-weight:700;">Wilayah &amp; Daerah &amp; Gereja</div><div style="font-weight:800;">:</div><input type="text" class="m3-input" value="Sandakan / Gereja SDA PKT 5 Rancangan Sg. Manila" disabled>
                 <div style="font-weight:700;">Dilaporkan Oleh</div><div style="font-weight:800;">:</div><input type="text" name="borangAReporter" class="m3-input" placeholder="Nama S/U SS&amp;PP Gereja" th:value="${meta.borangAReporter}" th:disabled="${!canEdit}">
                 <div style="font-weight:700;">Kuartal &amp; Tahun</div><div style="font-weight:800;">:</div><input type="text" class="m3-input" th:value="'Kuartal ' + ${quarter} + ' / 2027'" disabled>
                 <div style="font-weight:700;">Tarikh Laporan</div><div style="font-weight:800;">:</div><input type="text" name="borangAReportDate" class="m3-input" placeholder="cth: 27/03/2027" th:value="${meta.borangAReportDate}" th:disabled="${!canEdit}">
