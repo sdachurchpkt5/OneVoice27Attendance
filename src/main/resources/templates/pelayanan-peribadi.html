@@ -3,135 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pelayanan Peribadi & KSN 2027 | SDA PKT 5</title>
-    <link rel="stylesheet" th:href="@{/style.css?v=5}">
-    <style>
-        .pm-wide {
-            max-width: 1440px !important;
-        }
-        .pm-table {
-            width: 100%;
-            border-collapse: separate;
-            border-spacing: 0;
-        }
-        .pm-table th, .pm-table td {
-            padding: 7px 4px !important;
-            border-right: 1px solid #CBD5E1;
-            border-bottom: 1px solid #CBD5E1;
-        }
-        .pm-table th:first-child, .pm-table td:first-child {
-            border-left: 1px solid #CBD5E1;
-        }
-        .pm-table thead tr:first-child th {
-            border-top: 1px solid #CBD5E1;
-        }
-        .pm-teal-head {
-            background: #0F766E !important;
-            color: #FFFFFF !important;
-            font-size: 10.5px !important;
-            white-space: nowrap;
-        }
-        .pm-pink-head {
-            background: #BE185D !important;
-            color: #FFFFFF !important;
-            font-size: 10.5px !important;
-            white-space: nowrap;
-        }
-        .pm-pink-cell {
-            background: #FCE7F3 !important;
-        }
-        .pm-input {
-            width: 40px;
-            padding: 5px 2px;
-            text-align: center;
-            border-radius: 10px;
-            border: 1.5px solid #CBD5E1;
-            background: #FFFFFF;
-            font-weight: 700;
-            font-size: 12.5px;
-            color: #0F172A;
-            transition: all 0.15s ease;
-        }
-        .pm-input:focus {
-            outline: none;
-            border-color: #6750A4;
-            box-shadow: 0 0 0 3px rgba(103, 80, 164, 0.22);
-        }
-        .pm-input:disabled {
-            background: rgba(241, 245, 249, 0.9);
-            color: #475569;
-            border-color: #CBD5E1;
-        }
-        .pm-total-cell {
-            background: #EADDFF !important;
-            color: #21005D !important;
-            font-weight: 800 !important;
-            font-size: 13px;
-            min-width: 64px;
-            white-space: nowrap;
-        }
-        .pm-ksn-banner {
-            background: linear-gradient(135deg, #3B0764, #581C87) !important;
-            color: #FFFFFF !important;
-            font-weight: 800 !important;
-            text-align: left !important;
-            padding: 10px 14px !important;
-            letter-spacing: 0.4px;
-        }
-        .pm-note-box {
-            background: #FEF9C3;
-            border: 1px solid #FDE047;
-            color: #713F12;
-            padding: 10px 14px;
-            border-radius: 14px;
-            font-size: 12px;
-            font-style: italic;
-            font-weight: 600;
-            margin-top: 14px;
-        }
-        input[type=number].pm-input::-webkit-inner-spin-button,
-        input[type=number].pm-input::-webkit-outer-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-
-        @media (max-width: 768px) {
-            .pm-wide {
-                padding: 0 8px !important;
-            }
-            .pm-table th:first-child,
-            .pm-table td:first-child {
-                position: sticky;
-                left: 0;
-                z-index: 4;
-                min-width: 155px !important;
-                max-width: 165px !important;
-                font-size: 11px !important;
-                line-height: 1.25;
-                box-shadow: 3px 0 8px rgba(15, 23, 42, 0.1);
-            }
-            .pm-table tbody td:first-child {
-                background: #FFFFFF !important;
-            }
-            .pm-table th:last-child,
-            .pm-table td:last-child {
-                position: sticky;
-                right: 0;
-                z-index: 4;
-                min-width: 54px !important;
-                box-shadow: -3px 0 8px rgba(15, 23, 42, 0.1);
-            }
-            .pm-ksn-banner {
-                position: sticky;
-                left: 0;
-            }
-            .pm-input {
-                width: 44px;
-                height: 34px;
-                font-size: 15px !important;
-            }
-        }
-    </style>
+    <title>Kad Laporan Pelayanan Peribadi 2027 | SDA PKT 5</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
 
@@ -142,7 +15,9 @@
 
 <nav class="navbar">
     <div class="brand-box">
-        <img th:src="@{/images/sda-logo.png}" alt="SDA Logo" class="sda-logo-img">
+        <div class="sda-logo-box">
+            <img th:src="@{/images/sda-logo.svg}" alt="SDA Logo">
+        </div>
         <div>
             <div class="brand-kicker">MISSION OF SEVENTH-DAY ADVENTISTS SABAH</div>
             <div class="brand-title">GEREJA SEVENTH-DAY ADVENTIST PKT 5</div>
@@ -150,46 +25,39 @@
         </div>
     </div>
     <div class="nav-links">
-        <a th:href="@{/sekolah-sabat(quarter=${quarter})}" class="btn-nav">Sekolah Sabat</a>
+        <a th:href="@{/sekolah-sabat(classId=${selectedClassId != null && selectedClassId > 0 ? selectedClassId : null}, quarter=${quarter})}" class="btn-nav">Sekolah Sabat</a>
         <a th:href="@{/laporan-pastor(quarter=${quarter})}" class="btn-nav">Laporan Pastor</a>
         <a th:href="@{/laporan-setiausaha(quarter=${quarter})}" class="btn-nav">Laporan Setiausaha</a>
+        <a th:href="@{/borang-a(quarter=${quarter})}" class="btn-nav">Borang A</a>
         <a th:if="${user.role == 'ADMIN'}" th:href="@{/admin}" class="btn-nav">Panel Admin</a>
         <a th:href="@{/tukar-kata-laluan}" class="btn-nav">Kata Laluan</a>
-        <a th:href="@{/export-excel(quarter=${quarter})}" class="btn-nav" style="background:rgba(13,148,136,0.55); border-color:#5EEAD4;">Muat Turun Excel</a>
+        <a th:href="@{/export-excel(quarter=${quarter})}" class="btn-nav" style="background:rgba(13,148,136,0.55);border-color:#5EEAD4;">Muat Turun Excel</a>
         <button type="button" onclick="window.print()" class="btn-nav">Cetak</button>
         <form th:action="@{/logout}" method="post" style="display:inline;">
-            <button type="submit" class="btn-nav" style="background:rgba(179,38,30,0.55); border-color:#F2B8B5;">Keluar</button>
+            <button type="submit" class="btn-nav" style="background:rgba(179,38,30,0.55);border-color:#F2B8B5;">Keluar</button>
         </form>
     </div>
 </nav>
 
-<div class="wide-container pm-wide">
-    <div th:if="${param.saved}" class="alert-success">Rekod Pelayanan Peribadi &amp; KSN berjaya disimpan!</div>
-    <div th:if="${param.reset}" class="alert-error">Data Pelayanan Peribadi &amp; KSN bagi kuartal ini telah ditetapkan semula (Reset) kepada 0!</div>
-    <div th:if="${param.readonly}" class="alert-error">Mod Paparan Sahaja: Anda tidak dibenarkan mengubah rekod kelas ini.</div>
-
+<div class="wide-container" style="max-width:1440px;">
     <div class="doc-ref-bar">
         <div>
-            <div class="doc-ref-title" th:text="${selectedClass != null ? selectedClass.name : 'SEMUA KELAS (KESELURUHAN JEMAAT)'}">Kelas</div>
-            <div class="doc-ref-meta" th:text="'PELAYANAN PERIBADI — KUARTAL ' + ${quarter} + ' (TAHUN 2027)'">PELAYANAN PERIBADI — KUARTAL 1</div>
+            <div class="doc-ref-title" th:text="${selectedClass != null ? #strings.toUpperCase(selectedClass.name) : 'SEMUA KELAS (KESELURUHAN JEMAAT)'}">SEMUA KELAS (KESELURUHAN JEMAAT)</div>
+            <div class="doc-ref-meta" th:text="'PELAYANAN PERIBADI — KUARTAL ' + ${quarter} + ' (TAHUN 2027)'">PELAYANAN PERIBADI — KUARTAL 1 (TAHUN 2027)</div>
         </div>
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-            <span th:if="${!canEdit}" class="doc-ref-tag" style="background:#FEF3C7; color:#92400E; border-color:#FCD34D;">MOD PAPARAN SAHAJA</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+            <span class="doc-ref-tag" style="background:#FEF3C7;color:#92400E;">PAPARAN RINGKASAN SAHAJA</span>
             <span class="doc-ref-tag" th:text="'Log Masuk: ' + ${user.username}">Log Masuk: admin</span>
         </div>
     </div>
 
     <div class="card no-print">
-        <form method="get" th:action="@{/pelayanan-peribadi}" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:14px;">
+        <form method="get" th:action="@{/pelayanan-peribadi}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
             <div>
                 <label class="form-label">Pilih Kelas Sekolah Sabat</label>
                 <select name="classId" class="form-control" onchange="this.form.submit()">
                     <option value="0" th:selected="${selectedClassId == 0}">SEMUA KELAS (KESELURUHAN)</option>
-                    <option th:each="c : ${classes}"
-                            th:value="${c.id}"
-                            th:text="${c.name}"
-                            th:selected="${c.id == selectedClassId}">
-                    </option>
+                    <option th:each="c : ${classes}" th:value="${c.id}" th:text="${c.name}" th:selected="${c.id == selectedClassId}"></option>
                 </select>
             </div>
             <div>
@@ -204,116 +72,63 @@
         </form>
     </div>
 
-    <form th:action="@{/pelayanan-peribadi/save}" method="post">
-        <input type="hidden" name="classId" th:value="${selectedClassId}">
-        <input type="hidden" name="quarter" th:value="${quarter}">
+    <div class="card" style="padding:0;overflow:hidden;">
+        <div class="section-banner">
+            <span th:text="'PELAYANAN PERIBADI & KURSUS SUARA NUBUATAN — KUARTAL ' + ${quarter} + ' (2027)'">PELAYANAN PERIBADI &amp; KURSUS SUARA NUBUATAN</span>
+            <span style="font-size:11px;opacity:0.9;">* Lajur Merah Jambu = Sabat ke-2 &amp; Sabat ke-7 (Laporan Pastor) • Edit melalui tab Sekolah Sabat</span>
+        </div>
 
-        <div class="card" style="padding:0; overflow:hidden;">
-            <div class="section-banner">
-                <span th:text="'PELAYANAN PERIBADI & KURSUS SUARA NUBUATAN — KUARTAL ' + ${quarter} + ' (2027)'">PELAYANAN PERIBADI</span>
-                <span style="font-size:11.5px; opacity:0.9;">* Lajur Merah Jambu = Sabat ke-2 &amp; Sabat ke-7 (Laporan Pastor)</span>
+        <div style="padding:18px;">
+            <div class="table-scroll-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th rowspan="3" style="text-align:left;min-width:240px;background:#1E1B4B;color:#FFFFFF;padding:12px;">SAYA TELAH MEMBUAT BAHAGIAN KU MINGGU INI<br><span style="font-size:10px;font-weight:500;opacity:0.8;">PERKARA</span></th>
+                        <th colspan="13" style="text-align:center;background:#0F766E;color:#FFFFFF;letter-spacing:4px;">S A B A T</th>
+                        <th rowspan="3" style="text-align:center;background:#3B0764;color:#FFFFFF;width:80px;">JUMLAH</th>
+                    </tr>
+                    <tr>
+                        <th th:each="d, iter : ${dates}"
+                            th:text="${iter.count}"
+                            th:style="${iter.count == 2 || iter.count == 7} ? 'text-align:center;background:#BE185D;color:#FFFFFF;' : 'text-align:center;background:#0F766E;color:#FFFFFF;'">1</th>
+                    </tr>
+                    <tr>
+                        <th th:each="d, iter : ${dates}"
+                            th:text="${d}"
+                            th:style="${iter.count == 2 || iter.count == 7} ? 'text-align:center;font-size:10px;background:#BE185D;color:#FFFFFF;' : 'text-align:center;font-size:10px;background:#0F766E;color:#FFFFFF;'">02/01/27</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="item, rIter : ${pmItems}">
+                        <td style="font-weight:700;padding:10px 12px;" th:text="${item}">1. Bil. Anggota dilatih Minggu ini</td>
+                        <td th:each="d, wIter : ${dates}"
+                            th:text="${classMatrix[rIter.index][wIter.index]}"
+                            th:style="${wIter.count == 2 || wIter.count == 7} ? 'text-align:center;font-weight:700;background:#FCE7F3;color:#831843;' : 'text-align:center;font-weight:600;color:#334155;'">0</td>
+                        <td style="text-align:center;background:#EADDFF;color:#21005D;font-weight:800;" th:text="${rowTotals[rIter.index]}">0</td>
+                    </tr>
+
+                    <tr>
+                        <td colspan="15" style="background:#3B0764;color:#FFFFFF;font-weight:800;padding:10px 14px;">KURSUS SUARA NUBUATAN</td>
+                    </tr>
+
+                    <tr th:each="kitem, kIter : ${ksnItems}">
+                        <td style="font-weight:700;padding:10px 12px;" th:text="${kitem}">1. Pendaftaran</td>
+                        <td th:each="d, wIter : ${dates}"
+                            th:text="${classKsn[kIter.index][wIter.index]}"
+                            th:style="${wIter.count == 2 || wIter.count == 7} ? 'text-align:center;font-weight:700;background:#FCE7F3;color:#831843;' : 'text-align:center;font-weight:600;color:#334155;'">0</td>
+                        <td style="text-align:center;background:#EADDFF;color:#21005D;font-weight:800;" th:text="${ksnTotals[kIter.index]}">0</td>
+                    </tr>
+                    </tbody>
+                </table>
             </div>
 
-            <div style="padding:18px 20px;">
-                <div class="table-scroll-wrap">
-                    <table class="pm-table">
-                        <thead>
-                        <tr>
-                            <th rowspan="2" style="text-align:left; min-width:225px; padding-left:14px !important; background:#1E1B4B !important; color:#fff !important;">
-                                Saya telah membuat bahagian ku minggu ini<br>
-                                <span style="font-size:10.5px; color:#C4B5FD;">PERKARA</span>
-                            </th>
-                            <th colspan="13" style="text-align:center; background:#0F766E !important; color:#fff !important; letter-spacing:3px;">S A B A T</th>
-                            <th rowspan="3" style="text-align:center; background:#3B0764 !important; color:#fff !important;">JUMLAH</th>
-                        </tr>
-                        <tr>
-                            <th th:each="d, iter : ${dates}"
-                                style="text-align:center;"
-                                th:classappend="${iter.count == 2 or iter.count == 7} ? 'pm-pink-head' : 'pm-teal-head'"
-                                th:text="${iter.count}">1</th>
-                        </tr>
-                        <tr>
-                            <th style="background:#1E1B4B !important;"></th>
-                            <th th:each="d, iter : ${dates}"
-                                style="text-align:center;"
-                                th:classappend="${iter.count == 2 or iter.count == 7} ? 'pm-pink-head' : 'pm-teal-head'"
-                                th:text="${d}">02/01/27</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <tr th:each="item, rIter : ${pmItems}" class="calc-row">
-                            <td style="font-weight:700; padding-left:14px !important;" th:text="${item}">Perkara</td>
-                            <td th:each="d, wIter : ${dates}"
-                                style="text-align:center;"
-                                th:classappend="${wIter.count == 2 or wIter.count == 7} ? 'pm-pink-cell' : ''">
-                                <input type="number"
-                                       min="0"
-                                       class="pm-input row-val"
-                                       th:name="'pm_' + ${rIter.index} + '_' + ${wIter.count}"
-                                       th:value="${classMatrix[rIter.index][wIter.index]}"
-                                       oninput="recalcRow(this)"
-                                       th:disabled="${!canEdit}">
-                            </td>
-                            <td class="pm-total-cell row-sum" style="text-align:center;" th:text="${rowTotals[rIter.index]}">0</td>
-                        </tr>
-
-                        <tr>
-                            <td colspan="15" class="pm-ksn-banner">KURSUS SUARA NUBUATAN</td>
-                        </tr>
-
-                        <tr th:each="kItem, kIter : ${ksnItems}" class="calc-row">
-                            <td style="font-weight:700; padding-left:14px !important;" th:text="${kItem}">KSN</td>
-                            <td th:each="d, wIter : ${dates}"
-                                style="text-align:center;"
-                                th:classappend="${wIter.count == 2 or wIter.count == 7} ? 'pm-pink-cell' : ''">
-                                <input type="number"
-                                       min="0"
-                                       class="pm-input row-val"
-                                       th:name="'ksn_' + ${kIter.index} + '_' + ${wIter.count}"
-                                       th:value="${classKsn[kIter.index][wIter.index]}"
-                                       oninput="recalcRow(this)"
-                                       th:disabled="${!canEdit}">
-                            </td>
-                            <td class="pm-total-cell row-sum" style="text-align:center;" th:text="${ksnTotals[kIter.index]}">0</td>
-                        </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="pm-note-box">
-                    PERHATIAN: Sila rujuk muka surat 9 &amp; 10, sebagai panduan jika kurang jelas dengan butiran yang terdapat dalam kolom PERKARA di atas.
-                </div>
-
-                <div th:if="${canEdit}" style="margin-top:18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-                    <button type="button" class="btn-danger no-print" onclick="if(confirm('Reset semua nilai PM & KSN kelas ini untuk Kuartal ini kepada 0?')) document.getElementById('resetPmForm').submit();">
-                        Reset Kuartal Ini
-                    </button>
-                    <button type="submit" class="btn-save no-print">Simpan Pelayanan Peribadi &amp; KSN</button>
-                </div>
+            <div style="margin-top:14px;background:#FEF9C3;border:1px solid #FDE047;border-radius:12px;padding:10px 14px;font-size:12px;color:#713F12;">
+                <strong>PERHATIAN:</strong> Sila rujuk muka surat 9 &amp; 10, sebagai panduan jika kurang jelas dengan butiran yang terdapat dalam kolum PERKARA di atas.
             </div>
         </div>
-    </form>
-
-    <!-- Hidden Reset Form -->
-    <form id="resetPmForm" th:action="@{/pelayanan-peribadi/reset}" method="post" style="display:none;">
-        <input type="hidden" name="classId" th:value="${selectedClassId}">
-        <input type="hidden" name="quarter" th:value="${quarter}">
-    </form>
+    </div>
 </div>
 
-<footer class="official-footer">
-    © 2027 Gereja Seventh-Day Adventist PKT 5, Rancangan Sg. Manila, Sandakan • Portal Kehadiran 27
-</footer>
-
-<script>
-    function recalcRow(input) {
-        const row = input.closest('.calc-row');
-        let sum = 0;
-        row.querySelectorAll('.row-val').forEach(el => {
-            sum += parseInt(el.value, 10) || 0;
-        });
-        row.querySelector('.row-sum').textContent = sum;
-    }
-</script>
+<footer class="official-footer">© 2027 Gereja Seventh-Day Adventist PKT 5, Rancangan Sg. Manila, Sandakan • Portal Kehadiran 27</footer>
 </body>
 </html>

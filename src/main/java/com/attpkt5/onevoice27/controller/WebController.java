@@ -810,6 +810,135 @@ public class WebController {
         return "redirect:/laporan-setiausaha?quarter=" + quarter + "&reset=true";
     }
 
+    // ==================== 4B. BORANG A (REVISED 2026) SS & PP ====================
+    @GetMapping("/borang-a")
+    public String borangA(@RequestParam(defaultValue = "1") int quarter,
+                          Authentication auth, Model model) {
+        if (quarter < 1 || quarter > 4) quarter = 1;
+        AppUser user = getCurrentUser(auth);
+
+        List<SabbathClass> classes = classRepo.findAll();
+        List<Member> activeMembers = memberRepo.findAll().stream()
+                .filter(m -> "ACTIVE".equalsIgnoreCase(m.getStatus()))
+                .toList();
+
+        int[] muridCounts = new int[10];
+        for (Member m : activeMembers) {
+            String cname = m.getSabbathClass() != null ? m.getSabbathClass().getName().toLowerCase() : "";
+            Integer age = m.getAge();
+            if (cname.contains("alkitab")) {
+                muridCounts[9]++;
+            } else if (age != null) {
+                if (age <= 0) muridCounts[0]++;
+                else if (age <= 3) muridCounts[1]++;
+                else if (age <= 6) muridCounts[2]++;
+                else if (age <= 9) muridCounts[3]++;
+                else if (age <= 12) muridCounts[4]++;
+                else if (age <= 14) muridCounts[5]++;
+                else if (age <= 18) muridCounts[6]++;
+                else if (age <= 35) muridCounts[7]++;
+                else muridCounts[8]++;
+            } else {
+                if (cname.contains("buai")) muridCounts[1]++;
+                else if (cname.contains("tadika")) muridCounts[2]++;
+                else if (cname.contains("kanak")) muridCounts[3]++;
+                else if (cname.contains("remaja")) muridCounts[5]++;
+                else if (cname.contains("orang muda")) muridCounts[7]++;
+                else muridCounts[8]++;
+            }
+        }
+
+        List<AttendanceRecord> qAtt = attendanceRepo.findByYearAndQuarter(2027, quarter);
+        long totalHadir = qAtt.stream().filter(a -> "H".equals(a.getStatus())).count();
+        long activeSabbaths = qAtt.stream()
+                .filter(a -> a.getStatus() != null && !a.getStatus().isBlank())
+                .map(AttendanceRecord::getSabbathNum)
+                .distinct()
+                .count();
+        double purataKehadiran = activeSabbaths > 0 ? (double) totalHadir / activeSabbaths : 0.0;
+
+        int[] pmTotals = new int[7];
+        int[] ksnTotals = new int[3];
+        for (WeeklyClassStat st : statRepo.findByYearAndQuarter(2027, quarter)) {
+            pmTotals[0] += st.getPmDilatih();
+            pmTotals[1] += st.getPmPenginjilan();
+            pmTotals[2] += st.getPmSeminar();
+            pmTotals[3] += st.getPmPelajaranAlkitab();
+            pmTotals[4] += st.getPmBaptisan();
+            pmTotals[5] += st.getPmRisalah();
+            pmTotals[6] += st.getPmMasyarakat();
+
+            ksnTotals[0] += st.getKsnPendaftaran();
+            ksnTotals[1] += st.getKsnTamatan();
+            ksnTotals[2] += st.getKsnBaptisan();
+        }
+
+        QuarterlyReportMeta meta = metaRepo.findByYearAndQuarter(2027, quarter).orElse(new QuarterlyReportMeta());
+        int[] guruCounts = new int[]{
+                meta.getGuru0to12m(), meta.getGuru1to3(), meta.getGuru4to6(), meta.getGuru7to9(),
+                meta.getGuru10to12(), meta.getGuru13to14(), meta.getGuru15to18(), meta.getGuru19to35(),
+                meta.getGuru36plus(), meta.getGuruAlkitab()
+        };
+        int totalGuru = Arrays.stream(guruCounts).sum();
+        int totalMurid = Arrays.stream(muridCounts).sum();
+
+        model.addAttribute("user", user);
+        model.addAttribute("canEdit", canEditReports(user));
+        model.addAttribute("quarter", quarter);
+        model.addAttribute("classCount", classes.size());
+        model.addAttribute("muridCounts", muridCounts);
+        model.addAttribute("guruCounts", guruCounts);
+        model.addAttribute("totalGuru", totalGuru);
+        model.addAttribute("totalMurid", totalMurid);
+        model.addAttribute("grandKeanggotaan", totalGuru + totalMurid);
+        model.addAttribute("totalActiveMembers", activeMembers.size());
+        model.addAttribute("purataKehadiran", String.format("%.1f", purataKehadiran));
+        model.addAttribute("pmTotals", pmTotals);
+        model.addAttribute("ksnTotals", ksnTotals);
+        model.addAttribute("meta", meta);
+        return "borang-a";
+    }
+
+    @PostMapping("/borang-a/save")
+    public String saveBorangA(@RequestParam int quarter,
+                              @RequestParam Map<String, String> params,
+                              Authentication auth) {
+        AppUser user = getCurrentUser(auth);
+        if (!canEditReports(user)) {
+            return "redirect:/borang-a?quarter=" + quarter + "&readonly=true";
+        }
+
+        QuarterlyReportMeta meta = metaRepo.findByYearAndQuarter(2027, quarter).orElseGet(() -> {
+            QuarterlyReportMeta m = new QuarterlyReportMeta();
+            m.setYear(2027);
+            m.setQuarter(quarter);
+            return m;
+        });
+
+        meta.setBorangAReporter(params.getOrDefault("borangAReporter", ""));
+        meta.setBorangAReportDate(params.getOrDefault("borangAReportDate", ""));
+
+        meta.setGuru0to12m(parseIntSafe(params.get("guru_0")));
+        meta.setGuru1to3(parseIntSafe(params.get("guru_1")));
+        meta.setGuru4to6(parseIntSafe(params.get("guru_2")));
+        meta.setGuru7to9(parseIntSafe(params.get("guru_3")));
+        meta.setGuru10to12(parseIntSafe(params.get("guru_4")));
+        meta.setGuru13to14(parseIntSafe(params.get("guru_5")));
+        meta.setGuru15to18(parseIntSafe(params.get("guru_6")));
+        meta.setGuru19to35(parseIntSafe(params.get("guru_7")));
+        meta.setGuru36plus(parseIntSafe(params.get("guru_8")));
+        meta.setGuruAlkitab(parseIntSafe(params.get("guru_9")));
+
+        meta.setKelompokKecilCount(parseIntSafe(params.get("kelompokKecilCount")));
+        meta.setAhliKelompokKecilCount(parseIntSafe(params.get("ahliKelompokKecilCount")));
+        meta.setAptaCount(parseIntSafe(params.get("aptaCount")));
+        meta.setCssCount(parseIntSafe(params.get("cssCount")));
+        meta.setCssDetails(params.getOrDefault("cssDetails", ""));
+
+        metaRepo.save(meta);
+        return "redirect:/borang-a?quarter=" + quarter + "&saved=true";
+    }
+
     // ==================== 5. PANEL ADMIN & MASTER RESET ====================
     @GetMapping("/admin")
     public String adminPanel(Authentication auth, Model model) {
