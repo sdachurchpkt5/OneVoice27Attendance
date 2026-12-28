@@ -1,73 +1,113 @@
 <!DOCTYPE html>
-<html lang="ms" xmlns:th="http://thymeleaf.org">
+<html xmlns:th="http://thymeleaf.org" lang="ms">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rekod Kehadiran Sekolah Sabat 2027 | SDA PKT 5</title>
     <style>
-        @import url('https://googleapis.com');
-        * { box-sizing:border-box; margin:0; padding:0; font-family:'Plus Jakarta Sans','Segoe UI',system-ui,sans-serif; }
-        body { background:radial-gradient(circle at 15% 15%,rgba(107,33,168,0.4),transparent 45%),radial-gradient(circle at 85% 80%,rgba(13,148,136,0.32),transparent 50%),linear-gradient(155deg,#0D091F 0%,#1B123B 55%,#10192E 100%); color:#1D1B20; min-height:100vh; padding-bottom:40px; }
-        .mission-masthead { background:rgba(11,7,26,0.88); backdrop-filter:blur(16px); color:#EADDFF; font-size:11px; font-weight:600; padding:8px 24px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; border-bottom:1px solid rgba(255,255,255,0.1); }
-        .navbar { background:rgba(24,16,52,0.78); backdrop-filter:blur(22px); padding:13px 24px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; border-bottom:1px solid rgba(255,255,255,0.12); position:sticky; top:0; z-index:100; }
-        .brand-box { display:flex; align-items:center; gap:12px; }
-        .sda-logo-box { width:46px; height:46px; background:#FFF; padding:3px; border-radius:14px; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 12px rgba(0,0,0,0.25); flex-shrink:0; }
-        .brand-kicker { font-size:10px; font-weight:700; letter-spacing:1px; color:#D0BCFF; }
-        .brand-title { font-size:16.5px; font-weight:800; color:#FFF; }
-        .brand-sub { font-size:11.5px; color:#CAC4D0; }
-        .nav-links { display:flex; flex-wrap:wrap; gap:7px; align-items:center; }
-        .btn-nav { display:inline-flex; align-items:center; gap:6px; padding:8px 15px; border-radius:999px; background:rgba(255,255,255,0.12); color:#FFF; font-size:12px; font-weight:600; text-decoration:none; border:1px solid rgba(255,255,255,0.18); cursor:pointer; }
-        .btn-nav:hover { background:rgba(255,255,255,0.24); }
-        .wide-container { max-width:1280px; margin:20px auto; padding:0 16px; }
-        .card, .doc-ref-bar { background:rgba(255,255,255,0.94); backdrop-filter:blur(24px); border-radius:20px; padding:20px 22px; margin-bottom:16px; border:1px solid rgba(255,255,255,0.7); box-shadow:0 8px 24px rgba(15,23,42,0.16); }
-        .doc-ref-bar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
-        .doc-ref-title { font-size:19px; font-weight:800; color:#1D1B20; }
-        .doc-ref-meta { font-size:12px; font-weight:600; color:#49454F; margin-top:2px; }
-        .doc-ref-tag { background:#EADDFF; color:#21005D; padding:6px 14px; border-radius:999px; font-size:12px; font-weight:700; border:1px solid rgba(103,80,164,0.2); }
-        .section-banner { background:linear-gradient(135deg,#4F378B 0%,#6750A4 100%); color:#FFF; padding:15px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; font-weight:700; font-size:13.5px; }
-        .form-group { margin-bottom:13px; }
-        .form-label { display:block; font-size:12px; font-weight:700; color:#49454F; margin-bottom:5px; }
-        .form-control { width:100%; padding:10px 13px; border-radius:14px; border:1.5px solid #CAC4D0; background:#FEF7FF; color:#1D1B20; font-size:13.5px; font-weight:600; }
-        .table-scroll-wrap { overflow-x:auto; border-radius:14px; border:1px solid #CAC4D0; background:#FFF; }
-        table { width:100%; border-collapse:collapse; font-size:13px; }
-        thead th { background:#ECE6F0; color:#1D1B20; font-weight:800; font-size:11px; padding:11px 12px; border-bottom:1.5px solid #CAC4D0; text-transform:uppercase; }
-        tbody td { padding:9px 12px; border-bottom:1px solid #ECE6F0; color:#1D1B20; vertical-align:middle; }
-        tbody tr:nth-child(even) { background:#FAF8FC; }
-        .btn-primary, .btn-save { background:linear-gradient(135deg,#6750A4,#4F378B); color:#FFF; border:none; padding:11px 22px; border-radius:999px; font-size:13px; font-weight:700; cursor:pointer; box-shadow:0 4px 14px rgba(103,80,164,0.35); }
-        .btn-danger { background:#FCEEEE; color:#B3261E; border:1.5px solid #F2B8B5; padding:8px 15px; border-radius:999px; font-size:12px; font-weight:700; cursor:pointer; }
-        .btn-danger:hover { background:#B3261E; color:#FFF; }
-        .att-pill-group { display:inline-flex; background:#EFEBF5; padding:4px; border-radius:999px; border:1.5px solid #D3CCE3; gap:4px; }
-        .att-pill { min-width:46px; height:32px; padding:0 12px; border-radius:999px; border:none; background:transparent; color:#49454F; font-weight:700; font-size:12.5px; cursor:pointer; }
-        .att-pill.active-h { background:linear-gradient(135deg,#16A34A,#15803D); color:#FFF; }
-        .att-pill.active-th { background:linear-gradient(135deg,#DC2626,#B91C1C); color:#FFF; }
-        .btn-edit-pill { white-space:nowrap; padding:7px 15px; border-radius:999px; background:#EDE9FE; color:#4C1D95; border:1px solid #DDD6FE; font-size:12px; font-weight:700; cursor:pointer; }
-        .compact-summary-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:14px; padding-top:12px; border-top:1.5px solid #E2E8F0; }
-        .c-tile { border-radius:12px; padding:8px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px; border:1px solid rgba(15,23,42,0.08); }
-        .c-label { font-size:10px; font-weight:800; text-transform:uppercase; line-height:1.2; }
-        .c-val { font-size:18px; font-weight:800; }
-        .c-hadir { background:#ECFDF5; color:#15803D; border-color:#A7F3D0; }
-        .c-th { background:#FEF2F2; color:#B91C1C; border-color:#FECACA; }
-        .c-tetamu { background:#F0F9FF; color:#0369A1; border-color:#BAE6FD; }
-        .c-total { background:linear-gradient(135deg,#EDE9FE,#E0E7FF); color:#3730A3; border:1.5px solid #8B5CF6; }
-        .c-tetamu-inp { width:60px; padding:4px 6px; font-size:15px; font-weight:800; text-align:center; border-radius:8px; border:1.5px solid #7DD3FC; background:#FFF; color:#0369A1; }
-        .pm-week-inp { width:68px; padding:5px 6px; font-size:13.5px; font-weight:700; text-align:center; border-radius:10px; border:1.5px solid #CBD5E1; background:#FFF; color:#1E293B; }
-        .alert-success { background:#E8F5E9; color:#146C2E; border:1px solid #A5D6A7; padding:12px 16px; border-radius:14px; font-size:13px; font-weight:700; margin-bottom:14px; }
-        .alert-error { background:#FCEEEE; color:#B3261E; border:1px solid #F2B8B5; padding:12px 16px; border-radius:14px; font-size:13px; font-weight:700; margin-bottom:14px; }
-        .official-footer { text-align:center; color:#EADDFF; font-size:12px; margin-top:22px; opacity:0.85; }
-        @media (max-width:768px) { .compact-summary-grid { grid-template-columns:repeat(2,1fr); } }
+        :root {
+            --m3-primary: #6750A4;
+            --m3-on-primary: #FFFFFF;
+            --m3-primary-container: #EADDFF;
+            --m3-on-primary-container: #21005D;
+            --m3-secondary-container: #E8DEF8;
+            --m3-on-secondary-container: #1D192B;
+            --m3-tertiary: #0F766E;
+            --m3-tertiary-container: #CCFBF1;
+            --m3-surface: #FEF7FF;
+            --m3-surface-low: #F7F2FA;
+            --m3-surface-container: #F3EDF7;
+            --m3-surface-high: #ECE6F0;
+            --m3-outline: #79747E;
+            --m3-outline-variant: #CAC4D0;
+            --m3-error: #B3261E;
+            --m3-error-container: #F9DEDC;
+        }
+        * { box-sizing:border-box; margin:0; padding:0; font-family:'Google Sans','Segoe UI',system-ui,-apple-system,sans-serif; }
+        body { background:#141218; color:#1D1B20; min-height:100vh; padding-bottom:32px; }
+        .mission-masthead { background:#1D1B20; color:#CAC4D0; font-size:10.5px; font-weight:600; padding:6px 20px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; border-bottom:1px solid #322F35; }
+        .navbar { background:#211F26; padding:10px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid #36343B; position:sticky; top:0; z-index:100; }
+        .brand-box { display:flex; align-items:center; gap:10px; }
+        .sda-logo-box { width:40px; height:40px; background:var(--m3-primary-container); padding:3px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+        .brand-kicker { font-size:9.5px; font-weight:700; letter-spacing:0.8px; color:#D0BCFF; }
+        .brand-title { font-size:15px; font-weight:800; color:#E6E0E9; }
+        .brand-sub { font-size:11px; color:#CAC4D0; }
+        .nav-links { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+        .btn-nav { display:inline-flex; align-items:center; gap:5px; padding:6px 13px; border-radius:999px; background:#2B2930; color:#E6E0E9; font-size:11.5px; font-weight:600; text-decoration:none; border:1px solid #49454F; cursor:pointer; }
+        .btn-nav:hover, .btn-nav.active { background:var(--m3-primary-container); color:var(--m3-on-primary-container); border-color:transparent; }
+
+        .m3-wrap { max-width:980px; margin:14px auto; padding:0 14px; }
+        .m3-header-card { background:var(--m3-surface-container); border-radius:20px; padding:12px 18px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border:1px solid var(--m3-outline-variant); }
+        .m3-title { font-size:16px; font-weight:800; color:#1D1B20; }
+        .m3-sub { font-size:11.5px; font-weight:600; color:#49454F; margin-top:1px; }
+        .m3-badge { background:var(--m3-primary-container); color:var(--m3-on-primary-container); padding:5px 12px; border-radius:999px; font-size:11.5px; font-weight:700; }
+        .m3-badge-warn { background:#FEF3C7; color:#92400E; padding:5px 12px; border-radius:999px; font-size:11px; font-weight:700; }
+
+        .m3-filter-card { background:var(--m3-surface-low); border-radius:18px; padding:12px 16px; margin-bottom:10px; border:1px solid var(--m3-outline-variant); display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+        .m3-label { display:block; font-size:11px; font-weight:700; color:#49454F; margin-bottom:3px; }
+        .m3-input { width:100%; height:36px; padding:0 12px; border-radius:12px; border:1px solid var(--m3-outline); background:var(--m3-surface); color:#1D1B20; font-size:12.5px; font-weight:600; }
+        .m3-input:disabled { background:var(--m3-surface-high); color:#79747E; }
+
+        .m3-section-card { background:var(--m3-surface); border-radius:20px; overflow:hidden; border:1px solid var(--m3-outline-variant); margin-bottom:12px; }
+        .m3-banner { background:var(--m3-primary); color:#FFF; padding:10px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:12.5px; font-weight:700; }
+        .m3-banner-teal { background:var(--m3-tertiary); }
+        .m3-banner-btn { height:28px; padding:0 12px; border-radius:999px; border:1px solid rgba(255,255,255,0.35); background:rgba(255,255,255,0.16); color:#FFF; font-size:11.5px; font-weight:700; cursor:pointer; }
+        .m3-banner-btn:hover { background:rgba(255,255,255,0.28); }
+        .m3-body { padding:14px 16px; }
+
+        table { width:100%; border-collapse:collapse; }
+        thead th { background:var(--m3-surface-high); color:#49454F; font-size:10px; font-weight:800; padding:7px 10px; text-transform:uppercase; border-bottom:1px solid var(--m3-outline-variant); }
+        tbody td { padding:5px 10px; font-size:12.5px; border-bottom:1px solid var(--m3-surface-high); color:#1D1B20; vertical-align:middle; }
+        tbody tr:hover { background:var(--m3-surface-low); }
+
+        .att-seg { display:inline-flex; background:var(--m3-surface-high); padding:2px; border-radius:999px; border:1px solid var(--m3-outline-variant); gap:2px; }
+        .att-btn { min-width:40px; height:26px; padding:0 10px; border-radius:999px; border:none; background:transparent; color:#49454F; font-weight:700; font-size:11.5px; cursor:pointer; }
+        .att-btn.active-h { background:#16A34A; color:#FFF; }
+        .att-btn.active-th { background:#DC2626; color:#FFF; }
+        .m3-chip-btn { height:26px; padding:0 11px; border-radius:999px; border:none; background:var(--m3-secondary-container); color:var(--m3-on-secondary-container); font-size:11px; font-weight:700; cursor:pointer; }
+
+        .m3-stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid var(--m3-outline-variant); }
+        .stat-chip { border-radius:14px; padding:8px 12px; display:flex; align-items:center; justify-content:space-between; border:1px solid var(--m3-outline-variant); }
+        .stat-lbl { font-size:10px; font-weight:800; text-transform:uppercase; }
+        .stat-num { font-size:17px; font-weight:800; }
+        .st-h { background:#ECFDF5; color:#15803D; border-color:#A7F3D0; }
+        .st-th { background:#FEF2F2; color:#B91C1C; border-color:#FECACA; }
+        .st-t { background:#F0F9FF; color:#0369A1; border-color:#BAE6FD; }
+        .st-all { background:var(--m3-primary-container); color:var(--m3-on-primary-container); border-color:var(--m3-primary); }
+        .tetamu-box { width:54px; height:28px; text-align:center; border-radius:8px; border:1px solid #7DD3FC; background:#FFF; font-size:14px; font-weight:800; color:#0369A1; }
+        .pm-box { width:62px; height:28px; text-align:center; border-radius:8px; border:1px solid var(--m3-outline); background:var(--m3-surface); font-size:13px; font-weight:700; }
+
+        .m3-actions { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:12px; }
+        .m3-btn-filled { height:36px; padding:0 20px; border-radius:999px; border:none; background:var(--m3-primary); color:#FFF; font-size:12.5px; font-weight:700; cursor:pointer; }
+        .m3-btn-err { height:32px; padding:0 14px; border-radius:999px; border:1px solid #F2B8B5; background:var(--m3-error-container); color:var(--m3-error); font-size:11.5px; font-weight:700; cursor:pointer; }
+        .m3-btn-err:hover { background:var(--m3-error); color:#FFF; }
+
+        .m3-dialog-bg { display:none; position:fixed; inset:0; background:rgba(20,18,24,0.65); z-index:1000; align-items:center; justify-content:center; padding:16px; }
+        .m3-dialog { background:var(--m3-surface-container); border-radius:24px; padding:20px; width:100%; max-width:380px; border:1px solid var(--m3-outline-variant); }
+        .m3-dialog h3 { font-size:16px; font-weight:800; color:#1D1B20; margin-bottom:12px; }
+        .alert-success { background:#E8F5E9; color:#146C2E; padding:9px 14px; border-radius:14px; font-size:12px; font-weight:700; margin-bottom:10px; }
+        .alert-error { background:var(--m3-error-container); color:var(--m3-error); padding:9px 14px; border-radius:14px; font-size:12px; font-weight:700; margin-bottom:10px; }
+        .official-footer { text-align:center; color:#CAC4D0; font-size:11px; margin-top:16px; }
+        @media print { .no-print,.navbar,.mission-masthead,.official-footer{display:none!important;} body{background:#FFF!important;} }
+        @media (max-width:768px) { .m3-filter-card{grid-template-columns:1fr;} .m3-stats-row{grid-template-columns:repeat(2,1fr);} }
     </style>
 </head>
 <body>
-
 <div class="mission-masthead">
     <span>SABAH MISSION OF SEVENTH-DAY ADVENTISTS • P.O. BOX 7, 89257 TAMPARULI, SABAH</span>
     <span>JEMAAT: GEREJA SEVENTH-DAY ADVENTIST PKT 5, RANCANGAN SG. MANILA, SANDAKAN</span>
 </div>
-
 <nav class="navbar">
     <div class="brand-box">
         <div class="sda-logo-box">
-            <svg viewBox="0 0 100 100" width="40" height="40" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="48" fill="#003366"/><path d="M18 72 C32 67, 45 71, 50 76 C55 71, 68 67, 82 72 L79 80 C67 75, 55 79, 50 84 C45 79, 33 75, 21 80 Z" fill="#FFFFFF"/><path d="M50 15 C59 27, 62 39, 53 50 C48 56, 44 61, 47 68 C40 62, 37 52, 43 41 C48 32, 52 24, 50 15 Z" fill="#FFFFFF"/><path d="M62 31 C69 40, 71 50, 63 59 C59 64, 55 68, 57 73 C51 68, 49 60, 54 51 C58 43, 62 37, 62 31 Z" fill="#FFFFFF"/><rect x="48" y="46" width="4" height="28" fill="#003366"/><rect x="38" y="55" width="24" height="4" fill="#003366"/></svg>
+            <svg viewBox="0 0 100 100" width="34" height="34">
+                <circle cx="50" cy="50" r="48" fill="#003366"/>
+                <path d="M18 72 C32 67, 45 71, 50 76 C55 71, 68 67, 82 72 L79 80 C67 75, 55 79, 50 84 C45 79, 33 75, 21 80 Z" fill="#FFFFFF"/>
+                <path d="M50 15 C59 27, 62 39, 53 50 C48 56, 44 61, 47 68 C40 62, 37 52, 43 41 C48 32, 52 24, 50 15 Z" fill="#FFFFFF"/>
+                <path d="M62 31 C69 40, 71 50, 63 59 C59 64, 55 68, 57 73 C51 68, 49 60, 54 51 C58 43, 62 37, 62 31 Z" fill="#FFFFFF"/>
+                <rect x="48" y="46" width="4" height="28" fill="#003366"/>
+                <rect x="38" y="55" width="24" height="4" fill="#003366"/>
+            </svg>
         </div>
         <div>
             <div class="brand-kicker">MISSION OF SEVENTH-DAY ADVENTISTS SABAH</div>
@@ -76,197 +116,238 @@
         </div>
     </div>
     <div class="nav-links">
-        <a th:href="@{/pelayanan-peribadi(classId=${selectedClass.id}, quarter=${quarter})}" class="btn-nav">Pelayanan Peribadi</a>
+        <a th:href="@{/sekolah-sabat(quarter=${quarter}, classId=${selectedClass.id})}" class="btn-nav active">Sekolah Sabat</a>
+        <a th:href="@{/pelayanan-peribadi(quarter=${quarter}, classId=${selectedClass.id})}" class="btn-nav">Pelayanan Peribadi</a>
         <a th:href="@{/laporan-pastor(quarter=${quarter})}" class="btn-nav">Laporan Pastor</a>
         <a th:href="@{/laporan-setiausaha(quarter=${quarter})}" class="btn-nav">Laporan Setiausaha</a>
         <a th:href="@{/borang-a(quarter=${quarter})}" class="btn-nav">Borang A</a>
-        <a th:if="${user.role == 'ADMIN'}" th:href="@{/admin}" class="btn-nav">Panel Admin</a>
+        <a th:if="${currentUser.role == 'ADMIN'}" th:href="@{/admin}" class="btn-nav">Panel Admin</a>
         <a th:href="@{/tukar-kata-laluan}" class="btn-nav">Kata Laluan</a>
-        <a th:href="@{/export-excel(quarter=${quarter})}" class="btn-nav" style="background:rgba(13,148,136,0.55);border-color:#5EEAD4;">Muat Turun Excel</a>
+        <a th:href="@{/export-excel(quarter=${quarter})}" class="btn-nav">Muat Turun Excel</a>
         <button type="button" onclick="window.print()" class="btn-nav">Cetak</button>
         <form th:action="@{/logout}" method="post" style="display:inline;">
-            <button type="submit" class="btn-nav" style="background:rgba(179,38,30,0.55);border-color:#F2B8B5;">Keluar</button>
+            <button type="submit" class="btn-nav" style="background:#5C1916;border-color:#8C1D18;">Keluar</button>
         </form>
     </div>
 </nav>
 
-<div class="wide-container">
+<div class="m3-wrap">
     <div th:if="${param.saved}" class="alert-success">Rekod kehadiran &amp; Pelayanan Peribadi berjaya disimpan!</div>
     <div th:if="${param.reset}" class="alert-error">Data Sabat ini telah ditetapkan semula (Reset) kepada kosong!</div>
-    <div th:if="${param.memberAdded}" class="alert-success">Anggota baru berjaya ditambah ke kelas ini!</div>
+    <div th:if="${param.added}" class="alert-success">Anggota baru berjaya ditambah ke kelas ini!</div>
     <div th:if="${param.updated}" class="alert-success">Maklumat / perpindahan kelas anggota berjaya dikemaskini!</div>
     <div th:if="${param.deleted}" class="alert-error">Anggota telah dikeluarkan daripada senarai aktif kelas.</div>
 
-    <div class="doc-ref-bar">
+    <div class="m3-header-card">
         <div>
-            <div class="doc-ref-title" th:text="${selectedClass.name}">Kelas Dewasa 1</div>
-            <div class="doc-ref-meta" th:text="'KUARTAL ' + ${quarter} + ' • SABAT KE-' + ${sabbath} + ' (' + ${sabbathDate} + ')'">KUARTAL 1 • SABAT KE-1 (02/01/27)</div>
+            <div class="m3-title" th:text="${selectedClass.name}">Kelas Dewasa 1</div>
+            <div class="m3-sub" th:text="'KUARTAL ' + ${quarter} + ' • SABAT KE-' + ${sabbath} + ' (' + ${quarterDates[sabbath - 1]} + ')'">KUARTAL 1 • SABAT KE-1 (02/01/27)</div>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;">
-            <span th:if="${!canEdit}" class="doc-ref-tag" style="background:#FEF3C7;color:#92400E;">MOD PAPARAN SAHAJA</span>
-            <span class="doc-ref-tag" th:text="'Log Masuk: ' + ${user.username}">Log Masuk: admin</span>
+        <div style="display:flex;gap:6px;align-items:center;">
+            <span th:if="${!canEdit}" class="m3-badge-warn">MOD PAPARAN SAHAJA</span>
+            <span class="m3-badge" th:text="'Log Masuk: ' + ${currentUser.username}">Log Masuk: admin</span>
         </div>
     </div>
 
-    <div class="card">
-        <form method="get" th:action="@{/sekolah-sabat}" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
-            <div>
-                <label class="form-label">Pilih Kelas Sekolah Sabat</label>
-                <select name="classId" class="form-control" onchange="this.form.submit()">
-                    <option th:each="c : ${classes}" th:value="${c.id}" th:text="${c.name}" th:selected="${c.id == selectedClass.id}"></option>
-                </select>
-            </div>
-            <div>
-                <label class="form-label">Kuartal (2027)</label>
-                <select name="quarter" class="form-control" onchange="this.form.submit()">
-                    <option value="1" th:selected="${quarter == 1}">Kuartal 1 (Jan - Mac)</option>
-                    <option value="2" th:selected="${quarter == 2}">Kuartal 2 (Apr - Jun)</option>
-                    <option value="3" th:selected="${quarter == 3}">Kuartal 3 (Jul - Sep)</option>
-                    <option value="4" th:selected="${quarter == 4}">Kuartal 4 (Okt - Dis)</option>
-                </select>
-            </div>
-            <div>
-                <label class="form-label">Pilih Sabat (Minggu 1 – 13)</label>
-                <select name="sabbath" class="form-control" onchange="this.form.submit()">
-                    <option th:each="d, iter : ${dates}" th:value="${iter.count}"
-                            th:text="'Sabat ke-' + ${iter.count} + ' (' + ${d} + ')'"
-                            th:selected="${iter.count == sabbath}"></option>
-                </select>
-            </div>
-        </form>
-    </div>
+    <form th:action="@{/sekolah-sabat}" method="get" class="m3-filter-card no-print">
+        <div>
+            <label class="m3-label">Pilih Kelas Sekolah Sabat</label>
+            <select name="classId" class="m3-input" onchange="this.form.submit()">
+                <option th:each="c : ${classes}" th:value="${c.id}" th:text="${c.name}" th:selected="${c.id == selectedClass.id}"></option>
+            </select>
+        </div>
+        <div>
+            <label class="m3-label">Kuartal (2027)</label>
+            <select name="quarter" class="m3-input" onchange="this.form.submit()">
+                <option value="1" th:selected="${quarter == 1}">Kuartal 1 (Jan - Mac)</option>
+                <option value="2" th:selected="${quarter == 2}">Kuartal 2 (Apr - Jun)</option>
+                <option value="3" th:selected="${quarter == 3}">Kuartal 3 (Jul - Sep)</option>
+                <option value="4" th:selected="${quarter == 4}">Kuartal 4 (Okt - Dis)</option>
+            </select>
+        </div>
+        <div>
+            <label class="m3-label">Pilih Sabat (Minggu 1 – 13)</label>
+            <select name="sabbath" class="m3-input" onchange="this.form.submit()">
+                <option th:each="d, iter : ${quarterDates}" th:value="${iter.count}" th:text="'Sabat ke-' + ${iter.count} + ' (' + ${d} + ')'" th:selected="${iter.count == sabbath}"></option>
+            </select>
+        </div>
+    </form>
 
-    <form method="post" th:action="@{/sekolah-sabat/save}">
+    <form th:action="@{/sekolah-sabat/save}" method="post">
         <input type="hidden" name="classId" th:value="${selectedClass.id}">
         <input type="hidden" name="quarter" th:value="${quarter}">
         <input type="hidden" name="sabbath" th:value="${sabbath}">
 
-        <!-- BAHAGIAN A -->
-        <div class="card" style="padding:0;overflow:hidden;">
-            <div class="section-banner">
+        <div class="m3-section-card">
+            <div class="m3-banner">
                 <span>BAHAGIAN A: REKOD KEHADIRAN AHLI &amp; TETAMU (2027)</span>
-                <div th:if="${canEdit}" style="display:flex;gap:8px;flex-wrap:wrap;">
-                    <button type="button" class="btn-nav" onclick="markAllH()">Tanda Semua Hadir (H)</button>
-                    <button type="button" class="btn-nav" style="background:#0D9488;border-color:#5EEAD4;"
-                            onclick="document.getElementById('addModal').style.display='flex'">+ Tambah Anggota Baru</button>
+                <div th:if="${canEdit}" class="no-print" style="display:flex;gap:6px;">
+                    <button type="button" class="m3-banner-btn" onclick="markAllH()">Tanda Semua Hadir (H)</button>
+                    <button type="button" class="m3-banner-btn" style="background:var(--m3-tertiary);" onclick="document.getElementById('addModal').style.display='flex'">+ Tambah Anggota Baru</button>
                 </div>
             </div>
-
-            <div style="padding:18px;">
-                <div class="table-scroll-wrap">
+            <div class="m3-body">
+                <div style="overflow-x:auto;">
                     <table>
                         <thead>
                         <tr>
-                            <th style="width:55px;text-align:center;">BIL.</th>
+                            <th style="width:45px;text-align:center;">BIL.</th>
                             <th style="text-align:left;">NAMA ANGGOTA</th>
-                            <th style="width:75px;text-align:center;">UMUR</th>
-                            <th style="width:170px;text-align:center;">STATUS KEHADIRAN</th>
-                            <th th:if="${canEdit}" style="width:130px;text-align:center;">URUS</th>
+                            <th style="width:65px;text-align:center;">UMUR</th>
+                            <th style="width:140px;text-align:center;">STATUS KEHADIRAN</th>
+                            <th th:if="${canEdit}" style="width:110px;text-align:center;" class="no-print">URUS</th>
                         </tr>
                         </thead>
                         <tbody>
-                        <tr th:each="m, iter : ${members}" th:with="st=${sabbathAttMap[m.id] != null ? sabbathAttMap[m.id] : ''}">
+                        <tr th:each="m, iter : ${members}">
                             <td style="text-align:center;font-weight:700;" th:text="${iter.count}">1</td>
                             <td style="font-weight:700;" th:text="${m.fullName}">Nama Anggota</td>
                             <td style="text-align:center;" th:text="${m.age != null ? m.age : '-'}">-</td>
                             <td style="text-align:center;">
-                                <input type="hidden" class="att-val" th:id="'att_' + ${m.id}" th:name="'att_' + ${m.id}" th:value="${st}">
-                                <div class="att-pill-group">
-                                    <button type="button" class="att-pill btn-h" th:classappend="${st == 'H'} ? 'active-h' : ''" th:data-id="${m.id}" th:disabled="${!canEdit}" onclick="toggleAtt(this,'H')">H</button>
-                                    <button type="button" class="att-pill btn-th" th:classappend="${st == 'TH'} ? 'active-th' : ''" th:data-id="${m.id}" th:disabled="${!canEdit}" onclick="toggleAtt(this,'TH')">TH</button>
+                                <input type="hidden" class="att-val" th:id="'att_' + ${m.id}" th:name="'att_' + ${m.id}" th:value="${attMap[m.id] != null ? attMap[m.id] : ''}">
+                                <div class="att-seg">
+                                    <button type="button" class="att-btn btn-h" th:classappend="${attMap[m.id] == 'H'} ? ' active-h'" th:data-id="${m.id}" th:disabled="${!canEdit}" onclick="toggleAtt(this,'H')">H</button>
+                                    <button type="button" class="att-btn btn-th" th:classappend="${attMap[m.id] == 'TH'} ? ' active-th'" th:data-id="${m.id}" th:disabled="${!canEdit}" onclick="toggleAtt(this,'TH')">TH</button>
                                 </div>
                             </td>
-                            <td th:if="${canEdit}" style="text-align:center;">
-                                <button type="button" class="btn-edit-pill" th:data-id="${m.id}" th:data-name="${m.fullName}" th:data-age="${m.age != null ? m.age : ''}" onclick="openEdit(this)">Edit / Pindah</button>
+                            <td th:if="${canEdit}" style="text-align:center;" class="no-print">
+                                <button type="button" class="m3-chip-btn" th:data-id="${m.id}" th:data-name="${m.fullName}" th:data-age="${m.age != null ? m.age : ''}" onclick="openEdit(this)">Edit / Pindah</button>
                             </td>
                         </tr>
                         </tbody>
                     </table>
                 </div>
 
-                <!-- COMPACT 4-CARD SUMMARY STRIP -->
-                <div class="compact-summary-grid">
-                    <div class="c-tile c-hadir"><span class="c-label">JUMLAH HADIR (H)</span><span class="c-val" id="sumH">0</span></div>
-                    <div class="c-tile c-th"><span class="c-label">TIDAK HADIR (TH)</span><span class="c-val" id="sumTH">0</span></div>
-                    <div class="c-tile c-tetamu"><span class="c-label">JUMLAH TETAMU</span><input type="number" id="tetamuInp" name="tetamuCount" class="c-tetamu-inp" th:value="${currentStat.tetamuCount}" min="0" oninput="recalc()" th:disabled="${!canEdit}"></div>
-                    <div class="c-tile c-total"><span class="c-label">KESELURUHAN HADIR</span><span class="c-val" id="sumAll">0</span></div>
+                <div class="m3-stats-row">
+                    <div class="stat-chip st-h"><span class="stat-lbl">JUMLAH HADIR (H)</span><span class="stat-num" id="sumH">0</span></div>
+                    <div class="stat-chip st-th"><span class="stat-lbl">TIDAK HADIR (TH)</span><span class="stat-num" id="sumTH">0</span></div>
+                    <div class="stat-chip st-t"><span class="stat-lbl">JUMLAH TETAMU</span><input type="number" id="tetamuInp" name="tetamuCount" class="tetamu-box" th:value="${stat.tetamuCount}" min="0" th:disabled="${!canEdit}" oninput="recalc()"></div>
+                    <div class="stat-chip st-all"><span class="stat-lbl">KESELURUHAN HADIR</span><span class="stat-num" id="sumAll">0</span></div>
                 </div>
 
-                <div th:if="${canEdit}" style="margin-top:16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-                    <button type="button" class="btn-danger" onclick="if(confirm('Reset kehadiran Sabat ini?')) document.getElementById('resetForm').submit()">Reset Sabat Ini</button>
-                    <button type="submit" class="btn-save">Simpan Kehadiran</button>
+                <div th:if="${canEdit}" class="m3-actions no-print">
+                    <button type="button" class="m3-btn-err" onclick="if(confirm('Reset kehadiran Sabat ini?')) document.getElementById('resetForm').submit()">Reset Sabat Ini</button>
+                    <button type="submit" class="m3-btn-filled">Simpan Kehadiran</button>
                 </div>
             </div>
         </div>
 
-        <!-- BAHAGIAN B: PELAYANAN PERIBADI & KURSUS SUARA NUBUATAN -->
-        <div class="card" style="padding:0;overflow:hidden;margin-top:16px;">
-            <div class="section-banner" style="background:linear-gradient(135deg,#0F766E,#115E59);">
-                <span th:text="'BAHAGIAN B: PELAYANAN PERIBADI — KUARTAL ' + ${quarter} + ' (2027) (' + ${selectedClass.name.toUpperCase()} + ')'">BAHAGIAN B: PELAYANAN PERIBADI</span>
-                <span class="doc-ref-tag" style="background:rgba(255,255,255,0.2);color:#FFF;border:none;" th:text="'Sabat ' + ${sabbath} + ' (' + ${sabbathDate} + ')'">Sabat 1</span>
+        <div class="m3-section-card">
+            <div class="m3-banner m3-banner-teal">
+                <span th:text="'BAHAGIAN B: PELAYANAN PERIBADI — KUARTAL ' + ${quarter} + ' (2027)'">BAHAGIAN B: PELAYANAN PERIBADI</span>
+                <span class="m3-badge" style="background:rgba(255,255,255,0.2);color:#FFF;" th:text="'Sabat ' + ${sabbath} + ' (' + ${quarterDates[sabbath - 1]} + ')'">Sabat 1</span>
             </div>
-            <div style="padding:18px;">
-                <div class="table-scroll-wrap">
+            <div class="m3-body">
+                <div style="overflow-x:auto;">
                     <table>
                         <thead>
                         <tr>
-                            <th style="text-align:left;background:#1E293B;color:#FFF;">SAYA TELAH MEMBUAT BAHAGIAN KU MINGGU INI</th>
-                            <th style="width:125px;text-align:center;background:#1E293B;color:#FFF;"><span th:text="'SABAT ' + ${sabbath}">SABAT 1</span><br><span style="font-size:10px;font-weight:500;" th:text="${sabbathDate}">02/01/27</span></th>
-                            <th style="width:130px;text-align:center;background:#1E293B;color:#FFF;">JUMLAH KUARTAL</th>
+                            <th style="text-align:left;">SAYA TELAH MEMBUAT BAHAGIAN KU MINGGU INI</th>
+                            <th style="width:110px;text-align:center;" th:text="'SABAT ' + ${sabbath}">SABAT 1</th>
+                            <th style="width:115px;text-align:center;">JUMLAH KUARTAL</th>
                         </tr>
                         </thead>
                         <tbody>
                         <tr th:each="item, iter : ${pmItems}">
-                            <td style="font-weight:600;padding-left:14px;" th:text="${item}">1. Bil. Anggota dilatih Minggu ini</td>
-                            <td style="text-align:center;"><input type="number" min="0" th:name="'pm_' + ${iter.index}" class="pm-week-inp" th:value="${pmWeekVals[iter.index]}" th:data-base="${pmQuarterTotals[iter.index] - pmWeekVals[iter.index]}" th:data-qtarget="'pmq_' + ${iter.index}" th:disabled="${!canEdit}" oninput="recalcPmRow(this)"></td>
-                            <td th:id="'pmq_' + ${iter.index}" style="text-align:center;font-weight:800;color:#4F378B;" th:text="${pmQuarterTotals[iter.index]}">0</td>
+                            <td style="font-weight:600;" th:text="${item}">1. Bil. Anggota dilatih Minggu ini</td>
+                            <td style="text-align:center;">
+                                <input type="number" min="0" th:name="'pm_' + ${iter.index}" class="pm-box" th:value="${pmWeek[iter.index]}" th:data-base="${pmQuarter[iter.index] - pmWeek[iter.index]}" th:data-qtarget="'pmq_' + ${iter.index}" th:disabled="${!canEdit}" oninput="recalcPmRow(this)">
+                            </td>
+                            <td th:id="'pmq_' + ${iter.index}" style="text-align:center;font-weight:800;color:var(--m3-primary);" th:text="${pmQuarter[iter.index]}">0</td>
                         </tr>
-                        <tr><td colspan="3" style="background:#4F378B;color:#FFF;font-weight:800;padding:10px 14px;font-size:12px;">KURSUS SUARA NUBUATAN</td></tr>
+                        <tr>
+                            <td colspan="3" style="background:var(--m3-primary);color:#FFF;font-weight:800;padding:7px 10px;font-size:11px;">KURSUS SUARA NUBUATAN</td>
+                        </tr>
                         <tr th:each="kitem, iter : ${ksnItems}">
-                            <td style="font-weight:600;padding-left:14px;" th:text="${kitem}">1. Pendaftaran</td>
-                            <td style="text-align:center;"><input type="number" min="0" th:name="'ksn_' + ${iter.index}" class="pm-week-inp" th:value="${ksnWeekVals[iter.index]}" th:data-base="${ksnQuarterTotals[iter.index] - ksnWeekVals[iter.index]}" th:data-qtarget="'ksnq_' + ${iter.index}" th:disabled="${!canEdit}" oninput="recalcPmRow(this)"></td>
-                            <td th:id="'ksnq_' + ${iter.index}" style="text-align:center;font-weight:800;color:#4F378B;" th:text="${ksnQuarterTotals[iter.index]}">0</td>
+                            <td style="font-weight:600;" th:text="${kitem}">1. Pendaftaran</td>
+                            <td style="text-align:center;">
+                                <input type="number" min="0" th:name="'ksn_' + ${iter.index}" class="pm-box" th:value="${ksnWeek[iter.index]}" th:data-base="${ksnQuarter[iter.index] - ksnWeek[iter.index]}" th:data-qtarget="'ksnq_' + ${iter.index}" th:disabled="${!canEdit}" oninput="recalcPmRow(this)">
+                            </td>
+                            <td th:id="'ksnq_' + ${iter.index}" style="text-align:center;font-weight:800;color:var(--m3-primary);" th:text="${ksnQuarter[iter.index]}">0</td>
                         </tr>
                         </tbody>
                     </table>
                 </div>
-                <p style="font-size:11.5px;color:#49454F;margin-top:10px;"><strong>PERHATIAN:</strong> sila rujuk muka surat 9 &amp; 10, sebagai panduan jika kurang jelas dengan butiran yang terdapat dalam kolum PERKARA di atas.</p>
-                <div th:if="${canEdit}" style="margin-top:16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-                    <button type="button" class="btn-danger" onclick="if(confirm('Reset Pelayanan Peribadi Sabat ini?')) document.getElementById('resetPmForm').submit()">Reset Pelayanan Peribadi</button>
-                    <button type="submit" class="btn-save" style="background:linear-gradient(135deg,#6750A4,#0D9488);">Simpan Semua Rekod Minggu Ini</button>
+                <p style="font-size:11px;color:#49454F;margin-top:8px;"><strong>PERHATIAN:</strong> sila rujuk muka surat 9 &amp; 10, sebagai panduan jika kurang jelas dengan butiran yang terdapat dalam kolum PERKARA di atas.</p>
+                <div th:if="${canEdit}" class="m3-actions no-print">
+                    <button type="button" class="m3-btn-err" onclick="if(confirm('Reset Pelayanan Peribadi Sabat ini?')) document.getElementById('resetPmForm').submit()">Reset Pelayanan Peribadi</button>
+                    <button type="submit" class="m3-btn-filled" style="background:var(--m3-tertiary);">Simpan Semua Rekod Minggu Ini</button>
                 </div>
             </div>
         </div>
     </form>
 
-    <form id="resetForm" method="post" th:action="@{/sekolah-sabat/reset}" style="display:none;"><input type="hidden" name="classId" th:value="${selectedClass.id}"><input type="hidden" name="quarter" th:value="${quarter}"><input type="hidden" name="sabbath" th:value="${sabbath}"></form>
-    <form id="resetPmForm" method="post" th:action="@{/sekolah-sabat/reset-pm}" style="display:none;"><input type="hidden" name="classId" th:value="${selectedClass.id}"><input type="hidden" name="quarter" th:value="${quarter}"><input type="hidden" name="sabbath" th:value="${sabbath}"></form>
+    <form id="resetForm" th:action="@{/sekolah-sabat/reset}" method="post" style="display:none;">
+        <input type="hidden" name="classId" th:value="${selectedClass.id}">
+        <input type="hidden" name="quarter" th:value="${quarter}">
+        <input type="hidden" name="sabbath" th:value="${sabbath}">
+    </form>
+    <form id="resetPmForm" th:action="@{/sekolah-sabat/reset-pm}" method="post" style="display:none;">
+        <input type="hidden" name="classId" th:value="${selectedClass.id}">
+        <input type="hidden" name="quarter" th:value="${quarter}">
+        <input type="hidden" name="sabbath" th:value="${sabbath}">
+    </form>
 </div>
 
-<!-- MODALS -->
-<div id="addModal" style="display:none;position:fixed;inset:0;background:rgba(15,11,32,0.72);backdrop-filter:blur(8px);z-index:1000;align-items:center;justify-content:center;padding:16px;">
-    <div style="background:#FEF7FF;border-radius:24px;padding:22px;width:100%;max-width:400px;">
-        <h3 style="margin-bottom:10px;">+ Tambah Anggota Baru</h3>
-        <form method="post" th:action="@{/sekolah-sabat/add-member}">
-            <input type="hidden" name="classId" th:value="${selectedClass.id}"><input type="hidden" name="quarter" th:value="${quarter}"><input type="hidden" name="sabbath" th:value="${sabbath}">
-            <div class="form-group"><label class="form-label">Nama Penuh</label><input type="text" name="fullName" class="form-control" required></div>
-            <div class="form-group"><label class="form-label">Umur</label><input type="number" name="age" class="form-control" min="0" max="120"></div>
-            <div style="display:flex;justify-content:flex-end;gap:8px;"><button type="button" onclick="document.getElementById('addModal').style.display='none'" class="btn-nav" style="background:#E8DEF8;color:#1D192B;">Batal</button><button type="submit" class="btn-primary">Simpan</button></div>
+<div id="addModal" class="m3-dialog-bg">
+    <div class="m3-dialog">
+        <h3>+ Tambah Anggota Baru</h3>
+        <form th:action="@{/sekolah-sabat/add-member}" method="post">
+            <input type="hidden" name="classId" th:value="${selectedClass.id}">
+            <input type="hidden" name="quarter" th:value="${quarter}">
+            <input type="hidden" name="sabbath" th:value="${sabbath}">
+            <div style="margin-bottom:10px;">
+                <label class="m3-label">Nama Penuh</label>
+                <input type="text" name="fullName" class="m3-input" required>
+            </div>
+            <div style="margin-bottom:14px;">
+                <label class="m3-label">Umur</label>
+                <input type="number" name="age" class="m3-input" min="0" max="120">
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+                <button type="button" onclick="document.getElementById('addModal').style.display='none'" class="m3-chip-btn" style="height:34px;padding:0 16px;">Batal</button>
+                <button type="submit" class="m3-btn-filled">Simpan</button>
+            </div>
         </form>
     </div>
 </div>
 
-<div id="editModal" style="display:none;position:fixed;inset:0;background:rgba(15,11,32,0.72);backdrop-filter:blur(8px);z-index:1000;align-items:center;justify-content:center;padding:16px;">
-    <div style="background:#FEF7FF;border-radius:24px;padding:22px;width:100%;max-width:420px;">
-        <h3 style="margin-bottom:12px;">Kemaskini &amp; Pindah Kelas Anggota</h3>
-        <form method="post" th:action="@{/sekolah-sabat/update-member}">
-            <input type="hidden" id="edId" name="memberId"><input type="hidden" name="classId" th:value="${selectedClass.id}"><input type="hidden" name="quarter" th:value="${quarter}"><input type="hidden" name="sabbath" th:value="${sabbath}">
-            <div class="form-group"><label class="form-label">Nama Penuh</label><input type="text" id="edName" name="fullName" class="form-control" required></div>
-            <div class="form-group"><label class="form-label">Umur</label><input type="number" id="edAge" name="age" class="form-control" min="0" max="120"></div>
-            <div class="form-group"><label class="form-label">Pindah ke Kelas</label><select name="targetClassId" class="form-control"><option th:each="c : ${classes}" th:value="${c.id}" th:text="${c.name}" th:selected="${c.id == selectedClass.id}"></option></select></div>
-            <div style="display:flex;justify-content:space-between;margin-top:14px;"><button type="button" class="btn-danger" onclick="if(confirm('Padam anggota?')) document.getElementById('delForm').submit()">Padam</button><div style="display:flex;gap:8px;"><button type="button" onclick="document.getElementById('editModal').style.display='none'" class="btn-nav" style="background:#E8DEF8;color:#1D192B;">Batal</button><button type="submit" class="btn-primary">Simpan</button></div></div>
+<div id="editModal" class="m3-dialog-bg">
+    <div class="m3-dialog">
+        <h3>Kemaskini &amp; Pindah Kelas Anggota</h3>
+        <form th:action="@{/sekolah-sabat/update-member}" method="post">
+            <input type="hidden" id="edId" name="memberId">
+            <input type="hidden" name="classId" th:value="${selectedClass.id}">
+            <input type="hidden" name="quarter" th:value="${quarter}">
+            <input type="hidden" name="sabbath" th:value="${sabbath}">
+            <div style="margin-bottom:10px;">
+                <label class="m3-label">Nama Penuh</label>
+                <input type="text" id="edName" name="fullName" class="m3-input" required>
+            </div>
+            <div style="margin-bottom:10px;">
+                <label class="m3-label">Umur</label>
+                <input type="number" id="edAge" name="age" class="m3-input">
+            </div>
+            <div style="margin-bottom:14px;">
+                <label class="m3-label">Pindah ke Kelas</label>
+                <select name="targetClassId" class="m3-input">
+                    <option th:each="c : ${classes}" th:value="${c.id}" th:text="${c.name}" th:selected="${c.id == selectedClass.id}"></option>
+                </select>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <button type="button" class="m3-btn-err" onclick="if(confirm('Padam anggota?')) document.getElementById('delForm').submit()">Padam</button>
+                <div style="display:flex;gap:8px;">
+                    <button type="button" onclick="document.getElementById('editModal').style.display='none'" class="m3-chip-btn" style="height:34px;padding:0 16px;">Batal</button>
+                    <button type="submit" class="m3-btn-filled">Simpan</button>
+                </div>
+            </div>
         </form>
-        <form id="delForm" method="post" th:action="@{/sekolah-sabat/delete-member}" style="display:none;"><input type="hidden" id="delId" name="memberId"><input type="hidden" name="classId" th:value="${selectedClass.id}"><input type="hidden" name="quarter" th:value="${quarter}"><input type="hidden" name="sabbath" th:value="${sabbath}"></form>
+        <form id="delForm" th:action="@{/sekolah-sabat/delete-member}" method="post" style="display:none;">
+            <input type="hidden" id="delId" name="memberId">
+            <input type="hidden" name="classId" th:value="${selectedClass.id}">
+            <input type="hidden" name="quarter" th:value="${quarter}">
+            <input type="hidden" name="sabbath" th:value="${sabbath}">
+        </form>
     </div>
 </div>
 
@@ -282,23 +363,38 @@
         document.getElementById('sumAll').textContent = h + t;
     }
     function recalcPmRow(inp) {
-        const base = parseInt(inp.dataset.base) || 0, cur = parseInt(inp.value) || 0;
-        const target = document.getElementById(inp.dataset.qtarget);
-        if (target) target.textContent = base + cur;
+        const b = parseInt(inp.dataset.base) || 0, c = parseInt(inp.value) || 0;
+        const tg = document.getElementById(inp.dataset.qtarget);
+        if (tg) tg.textContent = b + c;
     }
     function toggleAtt(btn, v) {
-        const id = btn.dataset.id, inp = document.getElementById('att_' + id), g = btn.closest('.att-pill-group');
-        if (inp.value === v) { inp.value = ''; g.querySelector('.btn-h').classList.remove('active-h'); g.querySelector('.btn-th').classList.remove('active-th'); }
-        else { inp.value = v; g.querySelector('.btn-h').classList.toggle('active-h', v === 'H'); g.querySelector('.btn-th').classList.toggle('active-th', v === 'TH'); }
+        const id = btn.dataset.id, inp = document.getElementById('att_' + id), g = btn.closest('.att-seg');
+        if (inp.value === v) {
+            inp.value = '';
+            g.querySelector('.btn-h').classList.remove('active-h');
+            g.querySelector('.btn-th').classList.remove('active-th');
+        } else {
+            inp.value = v;
+            g.querySelector('.btn-h').classList.toggle('active-h', v === 'H');
+            g.querySelector('.btn-th').classList.toggle('active-th', v === 'TH');
+        }
         recalc();
     }
     function markAllH() {
-        document.querySelectorAll('.btn-h').forEach(b => { if (!b.disabled) { document.getElementById('att_' + b.dataset.id).value = 'H'; b.classList.add('active-h'); b.closest('.att-pill-group').querySelector('.btn-th').classList.remove('active-th'); } });
+        document.querySelectorAll('.btn-h').forEach(b => {
+            if (!b.disabled) {
+                document.getElementById('att_' + b.dataset.id).value = 'H';
+                b.classList.add('active-h');
+                b.closest('.att-seg').querySelector('.btn-th').classList.remove('active-th');
+            }
+        });
         recalc();
     }
     function openEdit(btn) {
-        document.getElementById('edId').value = btn.dataset.id; document.getElementById('delId').value = btn.dataset.id;
-        document.getElementById('edName').value = btn.dataset.name; document.getElementById('edAge').value = btn.dataset.age;
+        document.getElementById('edId').value = btn.dataset.id;
+        document.getElementById('delId').value = btn.dataset.id;
+        document.getElementById('edName').value = btn.dataset.name;
+        document.getElementById('edAge').value = btn.dataset.age;
         document.getElementById('editModal').style.display = 'flex';
     }
     document.addEventListener('DOMContentLoaded', recalc);
