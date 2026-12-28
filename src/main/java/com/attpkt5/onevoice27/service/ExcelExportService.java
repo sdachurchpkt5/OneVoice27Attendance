@@ -21,6 +21,7 @@ public class ExcelExportService {
     private final WeeklyClassStatRepository statRepo;
     private final PerbaktianRecordRepository perbaktianRepo;
     private final QuarterlyReportMetaRepository metaRepo;
+    private final MembershipMovementRepository movementRepo;
 
     private static final Map<Integer, List<String>> QUARTER_DATES_2027 = Map.of(
             1, List.of("02/01/27", "09/01/27", "16/01/27", "23/01/27", "30/01/27", "06/02/27", "13/02/27", "20/02/27", "27/02/27", "06/03/27", "13/03/27", "20/03/27", "27/03/27"),
@@ -43,13 +44,15 @@ public class ExcelExportService {
 
     public ExcelExportService(SabbathClassRepository classRepo, MemberRepository memberRepo,
                               AttendanceRecordRepository attendanceRepo, WeeklyClassStatRepository statRepo,
-                              PerbaktianRecordRepository perbaktianRepo, QuarterlyReportMetaRepository metaRepo) {
+                              PerbaktianRecordRepository perbaktianRepo, QuarterlyReportMetaRepository metaRepo,
+                              MembershipMovementRepository movementRepo) {
         this.classRepo = classRepo;
         this.memberRepo = memberRepo;
         this.attendanceRepo = attendanceRepo;
         this.statRepo = statRepo;
         this.perbaktianRepo = perbaktianRepo;
         this.metaRepo = metaRepo;
+        this.movementRepo = movementRepo;
     }
 
     public byte[] generateFullWorkbook(int quarter) throws IOException {
@@ -185,6 +188,7 @@ public class ExcelExportService {
             }
 
             buildPastorReportSheet(wb, allAtt, allStats, sumStyle, centerStyle, headStyle);
+            buildLaporanSetiausahaSheet(wb, quarter, allMembers, allAtt, titleStyle, headStyle, cellStyle, centerStyle, sumStyle);
             buildBorangASheet(wb, quarter, classes, allMembers, allAtt, allStats);
 
             wb.write(out);
@@ -220,6 +224,187 @@ public class ExcelExportService {
                 for (int i = 0; i < 9; i++) dr.getCell(i).setCellStyle((i == 5 || i == 8) ? sumStyle : centerStyle);
             }
         }
+    }
+
+    private void buildLaporanSetiausahaSheet(XSSFWorkbook wb, int quarter, List<Member> allMembers,
+                                             List<AttendanceRecord> allAtt, CellStyle titleStyle,
+                                             CellStyle headStyle, CellStyle cellStyle,
+                                             CellStyle centerStyle, CellStyle sumStyle) {
+        XSSFSheet sh = wb.createSheet("Laporan Setiausaha");
+        int[] widths = {28, 13, 15, 18, 16, 16, 18, 12, 12, 12};
+        for (int i = 0; i < widths.length; i++) sh.setColumnWidth(i, widths[i] * 256);
+
+        CellStyle pinkBanner = wb.createCellStyle();
+        Font pf = wb.createFont(); pf.setBold(true); pf.setColor(IndexedColors.WHITE.getIndex());
+        pinkBanner.setFont(pf); pinkBanner.setFillForegroundColor(IndexedColors.MAROON.getIndex());
+        pinkBanner.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+
+        CellStyle tealBanner = wb.createCellStyle();
+        tealBanner.setFont(pf); tealBanner.setFillForegroundColor(IndexedColors.TEAL.getIndex());
+        tealBanner.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+        tealBanner.setAlignment(HorizontalAlignment.CENTER);
+
+        CellStyle purpleBanner = wb.createCellStyle();
+        purpleBanner.setFont(pf); purpleBanner.setFillForegroundColor(IndexedColors.VIOLET.getIndex());
+        purpleBanner.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+        purpleBanner.setAlignment(HorizontalAlignment.CENTER);
+
+        long baseMembers = allMembers.stream().filter(m -> "ACTIVE".equalsIgnoreCase(m.getStatus())).count();
+        List<MembershipMovement> movs = movementRepo.findByYearAndQuarter(2027, quarter);
+        QuarterlyReportMeta meta = metaRepo.findByYearAndQuarter(2027, quarter).orElse(new QuarterlyReportMeta());
+
+        long bap = movs.stream().filter(m -> "BAPTISAN".equals(m.getMovementType())).count();
+        long peng = movs.stream().filter(m -> "PENGAKUAN_IMAN".equals(m.getMovementType())).count();
+        long pIn = movs.stream().filter(m -> "PINDAH_MASUK".equals(m.getMovementType())).count();
+        long jMasuk = bap + peng + pIn;
+
+        long pOut = movs.stream().filter(m -> "PINDAH_KELUAR".equals(m.getMovementType())).count();
+        long murtad = movs.stream().filter(m -> "MURTAD".equals(m.getMovementType())).count();
+        long mati = movs.stream().filter(m -> "KEMATIAN".equals(m.getMovementType())).count();
+        long hilang = movs.stream().filter(m -> "HILANG".equals(m.getMovementType())).count();
+        long jGugur = pOut + murtad + mati + hilang;
+
+        long totalA = baseMembers + jMasuk - jGugur;
+
+        long totH = allAtt.stream().filter(a -> a.getQuarter() == quarter && "H".equals(a.getStatus())).count();
+        long sabCount = allAtt.stream().filter(a -> a.getQuarter() == quarter && "H".equals(a.getStatus()))
+                .map(AttendanceRecord::getSabbathNum).distinct().count();
+        double avgB = sabCount > 0 ? Math.round(((double) totH / sabCount) * 10.0) / 10.0 : 0.0;
+
+        List<PerbaktianRecord> pRecs = perbaktianRepo.findByYearAndQuarter(2027, quarter);
+        double avgC = pRecs.isEmpty() ? 0.0 : Math.round((pRecs.stream()
+                .mapToInt(p -> p.getAnggotaCount() + p.getTetamuCount()).average().orElse(0.0)) * 10.0) / 10.0;
+        double comp = Math.round(((totalA + avgB + avgC) / 3.0) * 10.0) / 10.0;
+
+        Row r0 = sh.createRow(0);
+        r0.createCell(0).setCellValue("LAPORAN SUKU-TAHUN SETIAUSAHA GEREJA — SUKU TAHUN " + quarter + " (2027)");
+        r0.getCell(0).setCellStyle(titleStyle);
+        sh.addMergedRegion(new CellRangeAddress(0, 0, 0, 9));
+
+        Row r1 = sh.createRow(1);
+        r1.createCell(0).setCellValue("Sabah Mission | Seventh-day Adventist Church");
+        r1.getCell(0).setCellStyle(pinkBanner);
+        sh.addMergedRegion(new CellRangeAddress(1, 1, 0, 9));
+
+        Row r2 = sh.createRow(2);
+        r2.createCell(0).setCellValue("Nama Gereja / Company:");
+        r2.createCell(1).setCellValue("GEREJA PERINGKAT 5 SUNGAI MANILA");
+        r2.createCell(5).setCellValue("Suku Tahun:");
+        r2.createCell(6).setCellValue("Suku Tahun " + quarter + " (2027)");
+        sh.addMergedRegion(new CellRangeAddress(2, 2, 1, 4));
+        sh.addMergedRegion(new CellRangeAddress(2, 2, 6, 9));
+
+        Row r3 = sh.createRow(3);
+        r3.createCell(0).setCellValue("Alamat Gereja:");
+        r3.createCell(1).setCellValue("PETI SURAT 1128, 90000 SANDAKAN, SABAH");
+        sh.addMergedRegion(new CellRangeAddress(3, 3, 1, 9));
+
+        Row r5 = sh.createRow(5);
+        r5.createCell(0).setCellValue("BILANGAN ANGGOTA YANG MASUK MELALUI");
+        r5.getCell(0).setCellStyle(purpleBanner);
+        sh.addMergedRegion(new CellRangeAddress(5, 5, 0, 2));
+
+        r5.createCell(3).setCellValue("BILANGAN ANGGOTA YANG DIGUGURKAN MELALUI");
+        r5.getCell(3).setCellStyle(purpleBanner);
+        sh.addMergedRegion(new CellRangeAddress(5, 5, 3, 5));
+
+        r5.createCell(6).setCellValue("MAKLUMAT LAIN & RINGKASAN KEANGGOTAAN");
+        r5.getCell(6).setCellStyle(tealBanner);
+        sh.addMergedRegion(new CellRangeAddress(5, 5, 6, 9));
+
+        Object[][] summaryRows = {
+                {"Baptisan", bap, "Perpindahan", pOut, "Jumlah anggota suku-tahun yang lalu", baseMembers},
+                {"Pengakuan Iman", peng, "Kemurtadan", murtad, "Jumlah anggota suku-tahun ini (A)", totalA},
+                {"Perpindahan", pIn, "Kematian", mati, "Purata Kehadiran Sekolah Sabat suku-tahun ini (B)", avgB},
+                {"", "", "Tidak boleh dikesan", hilang, "Purata Kehadiran Perbaktian II suku-tahun ini (C)", avgC},
+                {"Jumlah Masuk", jMasuk, "Jumlah Digugurkan", jGugur, "Keanggotaan Komposit suku tahun ini (A+B+C)/3", comp}
+        };
+
+        for (int i = 0; i < summaryRows.length; i++) {
+            int rowIdx = 6 + i;
+            Row row = sh.createRow(rowIdx);
+            for (int c = 0; c <= 9; c++) row.createCell(c).setCellStyle(cellStyle);
+
+            row.getCell(0).setCellValue(String.valueOf(summaryRows[i][0]));
+            Object v1 = summaryRows[i][1];
+            if (v1 instanceof Number n) row.getCell(2).setCellValue(n.doubleValue());
+            row.getCell(2).setCellStyle(i == 4 ? sumStyle : centerStyle);
+
+            row.getCell(3).setCellValue(String.valueOf(summaryRows[i][2]));
+            Object v2 = summaryRows[i][3];
+            if (v2 instanceof Number n) row.getCell(5).setCellValue(n.doubleValue());
+            row.getCell(5).setCellStyle(i == 4 ? sumStyle : centerStyle);
+
+            row.getCell(6).setCellValue(String.valueOf(summaryRows[i][4]));
+            Object v3 = summaryRows[i][5];
+            if (v3 instanceof Number n) row.getCell(9).setCellValue(n.doubleValue());
+            row.getCell(9).setCellStyle(sumStyle);
+
+            sh.addMergedRegion(new CellRangeAddress(rowIdx, rowIdx, 0, 1));
+            sh.addMergedRegion(new CellRangeAddress(rowIdx, rowIdx, 3, 4));
+            sh.addMergedRegion(new CellRangeAddress(rowIdx, rowIdx, 6, 8));
+        }
+
+        Row r11 = sh.createRow(11);
+        r11.createCell(0).setCellValue("REKOD TERPERINCI PERGERAKAN ANGGOTA (Sila isi butiran di bawah untuk pengiraan automatik di atas)");
+        r11.getCell(0).setCellStyle(purpleBanner);
+        sh.addMergedRegion(new CellRangeAddress(11, 11, 0, 9));
+
+        Row r12 = sh.createRow(12);
+        String[] headers = {"Nama Penuh Anggota", "Pembaptisan", "Pengakuan Iman", "Perpindahan Masuk", "Dari Gereja", "Ke Gereja", "Perpindahan Keluar", "Kematian", "Murtad", "Hilang"};
+        for (int i = 0; i < headers.length; i++) {
+            Cell cell = r12.createCell(i);
+            cell.setCellValue(headers[i]);
+            cell.setCellStyle(headStyle);
+        }
+
+        int rowsToRender = Math.max(movs.size(), 10);
+        for (int i = 0; i < rowsToRender; i++) {
+            Row r = sh.createRow(13 + i);
+            MembershipMovement mv = i < movs.size() ? movs.get(i) : null;
+            String type = mv != null ? mv.getMovementType() : "";
+            String[] vals = {
+                    mv != null ? mv.getFullName() : "",
+                    "BAPTISAN".equals(type) ? "✓" : "",
+                    "PENGAKUAN_IMAN".equals(type) ? "✓" : "",
+                    "PINDAH_MASUK".equals(type) ? "✓" : "",
+                    mv != null && mv.getMovementDate() != null ? mv.getMovementDate() : "",
+                    mv != null && mv.getChurchNote() != null ? mv.getChurchNote() : "",
+                    "PINDAH_KELUAR".equals(type) ? "✓" : "",
+                    "KEMATIAN".equals(type) ? "✓" : "",
+                    "MURTAD".equals(type) ? "✓" : "",
+                    "HILANG".equals(type) ? "✓" : ""
+            };
+            for (int c = 0; c < vals.length; c++) {
+                Cell cell = r.createCell(c);
+                cell.setCellValue(vals[c]);
+                cell.setCellStyle(c == 0 ? cellStyle : centerStyle);
+            }
+        }
+
+        int sigRow = 14 + rowsToRender;
+        Row rSig0 = sh.createRow(sigRow);
+        rSig0.createCell(0).setCellValue("Disediakan Oleh (Setiausaha Gereja):");
+        rSig0.createCell(4).setCellValue("UNTUK KEGUNAAN PEJABAT");
+
+        Row rSig1 = sh.createRow(sigRow + 1);
+        rSig1.createCell(0).setCellValue("Nama Setiausaha Gereja:");
+        rSig1.createCell(1).setCellValue("Elder Caley Dawai");
+        rSig1.createCell(4).setCellValue("Nama Pastor Daerah:");
+        rSig1.createCell(6).setCellValue("Pastor Jeffianus");
+
+        Row rSig2 = sh.createRow(sigRow + 2);
+        rSig2.createCell(0).setCellValue("Tandatangan:");
+        boolean hasSecSig = meta.getSecretarySignature() != null && !meta.getSecretarySignature().isBlank();
+        rSig2.createCell(1).setCellValue(hasSecSig ? "[Tandatangan Digital Disahkan]" : "");
+        rSig2.createCell(4).setCellValue("Tandatangan Pastor:");
+        boolean hasPastorSig = meta.getPastorSignature() != null && !meta.getPastorSignature().isBlank();
+        rSig2.createCell(6).setCellValue(hasPastorSig ? "[Tandatangan Digital Disahkan]" : "");
+
+        Row rNote = sh.createRow(sigRow + 3);
+        rNote.createCell(0).setCellValue("Arahan: Setiausaha Gereja harus melengkapkan borang-borang ini setiap suku-tahun dan menyerahkan salinan putih kepada Pastor Daerah. Pastikan salinan berwarna merah difailkan untuk rekod gereja.");
+        rNote.getCell(0).setCellStyle(sumStyle);
+        sh.addMergedRegion(new CellRangeAddress(sigRow + 3, sigRow + 3, 0, 9));
     }
 
     private void buildBorangASheet(XSSFWorkbook wb, int quarter, List<SabbathClass> classes,
@@ -297,7 +482,7 @@ public class ExcelExportService {
         double avgAtt = sabs > 0 ? (double) totH / sabs : 0.0;
 
         Row r0 = sh.createRow(0);
-        r0.createCell(0).setCellValue("SEVENTH-DAY ADVENTIST MISSION OF SABAH — BORANG A (RREVISED 2027)");
+        r0.createCell(0).setCellValue("SEVENTH-DAY ADVENTIST MISSION OF SABAH — BORANG A (REVISED 2027)");
         r0.getCell(0).setCellStyle(titleStyle);
         sh.addMergedRegion(new CellRangeAddress(0, 0, 0, 6));
 
