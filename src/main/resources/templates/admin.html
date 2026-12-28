@@ -1,192 +1,193 @@
 <!DOCTYPE html>
-<html lang="ms" xmlns:th="http://thymeleaf.org">
+<html xmlns:th="http://thymeleaf.org" lang="ms">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel Pentadbir (Admin) | SDA PKT 5</title>
-    <link rel="stylesheet" th:href="@{/style.css?v=5}">
+    <title>Panel Admin | Portal Kehadiran 27</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .admin-wrap { max-width: 1120px; margin: 18px auto; padding: 0 16px; }
+        .compact-bar { padding: 14px 20px; margin-bottom: 14px; border-radius: 16px; }
+        .compact-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 14px; margin-bottom: 14px; }
+        .compact-card { background: rgba(255,255,255,0.96); border-radius: 16px; padding: 16px 20px; box-shadow: 0 6px 20px rgba(15,23,42,0.16); }
+        .compact-card h3 { font-size: 15px; font-weight: 800; color: #1E1B4B; margin-bottom: 12px; }
+        .form-row-2 { display: grid; grid-template-columns: 1.5fr 0.7fr; gap: 10px; }
+        .compact-card .form-group { margin-bottom: 10px; }
+        .compact-card .form-label { font-size: 11.5px; margin-bottom: 4px; }
+        .compact-card .form-control { padding: 8px 11px; font-size: 13px; border-radius: 10px; }
+        .reset-strip { background: rgba(254,242,242,0.96); border: 1.5px solid #F2B8B5; border-radius: 16px; padding: 14px 18px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .reset-btns { display: flex; flex-wrap: wrap; gap: 7px; }
+        .reset-btns .btn-danger { padding: 6px 12px; font-size: 11.5px; }
+        .filter-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 16px; background: #F8FAFC; border-bottom: 1px solid #E2E8F0; }
+        .filter-pills { display: flex; flex-wrap: wrap; gap: 5px; }
+        .f-pill { padding: 4px 11px; border-radius: 999px; border: 1px solid #CBD5E1; background: #FFF; font-size: 11.5px; font-weight: 700; color: #475569; cursor: pointer; }
+        .f-pill.active { background: #4F378B; color: #FFF; border-color: #4F378B; }
+        .search-mini { padding: 5px 11px; border-radius: 999px; border: 1px solid #CBD5E1; font-size: 12px; width: 200px; }
+        .compact-tbl th { padding: 8px 10px !important; font-size: 10.5px !important; }
+        .compact-tbl td { padding: 6px 10px !important; font-size: 12.5px !important; }
+        .move-select { width: 165px; padding: 4px 8px !important; font-size: 12px !important; border-radius: 8px !important; }
+        .btn-mini { padding: 4px 12px !important; font-size: 11.5px !important; }
+        @media (max-width: 820px) { .compact-grid { grid-template-columns: 1fr; } }
+    </style>
 </head>
 <body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
 
-<div class="mission-masthead">
-    <span>SABAH MISSION OF SEVENTH-DAY ADVENTISTS • P.O. BOX 7, 89257 TAMPARULI, SABAH</span>
-    <span>JEMAAT: GEREJA SEVENTH-DAY ADVENTIST PKT 5, RANCANGAN SG. MANILA, SANDAKAN</span>
-</div>
-
-<nav class="navbar">
-    <div class="brand-box">
-        <img th:src="@{/images/sda-logo.png}" alt="SDA Logo" class="sda-logo-img">
-        <div>
-            <div class="brand-kicker">MISSION OF SEVENTH-DAY ADVENTISTS SABAH</div>
-            <div class="brand-title">GEREJA SEVENTH-DAY ADVENTIST PKT 5</div>
-            <div class="brand-sub">Panel Pentadbir (Admin) • Portal Kehadiran 27</div>
-        </div>
-    </div>
-    <div class="nav-links">
-        <a th:href="@{/sekolah-sabat}" class="btn-nav">Sekolah Sabat</a>
-        <a th:href="@{/pelayanan-peribadi}" class="btn-nav">Pelayanan Peribadi</a>
-        <a th:href="@{/laporan-pastor}" class="btn-nav">Laporan Pastor</a>
-        <a th:href="@{/laporan-setiausaha}" class="btn-nav">Laporan Setiausaha</a>
-        <a th:href="@{/tukar-kata-laluan}" class="btn-nav">Kata Laluan</a>
-        <a th:href="@{/export-excel}" class="btn-nav" style="background:rgba(13,148,136,0.55); border-color:#5EEAD4;">Muat Turun Excel</a>
-        <form th:action="@{/logout}" method="post" style="display:inline;">
-            <button type="submit" class="btn-nav" style="background:rgba(179,38,30,0.55); border-color:#F2B8B5;">Keluar</button>
-        </form>
-    </div>
-</nav>
-
-<div class="wide-container">
+<div class="admin-wrap">
     <div th:if="${param.saved}" class="alert-success">Perubahan berjaya disimpan!</div>
-    <div th:if="${param.moved}" class="alert-success">Anggota berjaya dipindahkan ke kelas baharu!</div>
-    <div th:if="${param.deleted}" class="alert-error">Anggota telah dipadam daripada senarai aktif.</div>
-    <div th:if="${param.masterReset}" class="alert-error">
-        MASTER RESET BERJAYA: Semua rekod bagi bahagian <strong th:text="${param.masterReset}">SECTION</strong> telah ditetapkan semula!
-    </div>
+    <div th:if="${param.reset}" class="alert-error">Master Reset berjaya dilaksanakan!</div>
 
-    <div class="doc-ref-bar">
+    <div class="doc-ref-bar compact-bar">
         <div>
-            <div class="doc-ref-title">PANEL PENGURUSAN ANGGOTA, KELAS &amp; PENGGUNA (2027)</div>
+            <div class="doc-ref-title" style="font-size:17px;">PANEL PENGURUSAN ANGGOTA, KELAS &amp; PENGGUNA (2027)</div>
             <div class="doc-ref-meta">Tambah, Pindah Kelas, atau Padam Anggota Kelas &amp; Tetapkan Semula Kata Laluan Guru / Setiausaha</div>
         </div>
         <span class="doc-ref-tag" th:text="'Jumlah Anggota: ' + ${#lists.size(members)}">Jumlah Anggota: 72</span>
     </div>
 
-    <div class="split-grid-2">
-        <!-- + Tambah Anggota Baru ke Kelas -->
-        <div class="card">
-            <h3 style="margin-bottom:14px;">+ Tambah Anggota Baru ke Kelas</h3>
+    <div class="compact-grid">
+        <div class="compact-card">
+            <h3>+ Tambah Anggota Baru ke Kelas</h3>
             <form th:action="@{/admin/add-member}" method="post">
                 <div class="form-group">
                     <label class="form-label">Nama Penuh Anggota</label>
                     <input type="text" name="fullName" class="form-control" placeholder="Masukkan nama penuh..." required>
                 </div>
-                <div class="form-group">
-                    <label class="form-label">Pilih Kelas Sekolah Sabat</label>
-                    <select name="classId" class="form-control" required>
-                        <option th:each="c : ${classes}" th:value="${c.id}" th:text="${c.name}"></option>
-                    </select>
+                <div class="form-row-2">
+                    <div class="form-group">
+                        <label class="form-label">Pilih Kelas Sekolah Sabat</label>
+                        <select name="classId" class="form-control">
+                            <option th:each="c : ${classes}" th:value="${c.id}" th:text="${c.name}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Umur (Pilihan)</label>
+                        <input type="number" name="age" class="form-control" placeholder="cth: 34" min="0" max="120">
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label class="form-label">Umur (Pilihan)</label>
-                    <input type="number" name="age" class="form-control" placeholder="cth: 34" min="0" max="120">
-                </div>
-                <button type="submit" class="btn-primary" style="width:100%;">Simpan Anggota Baru</button>
+                <button type="submit" class="btn-primary" style="width:100%;padding:9px;">Simpan Anggota Baru</button>
             </form>
         </div>
 
-        <!-- Tetapkan Semula Kata Laluan Pengguna -->
-        <div class="card">
-            <h3 style="margin-bottom:14px;">Tetapkan Semula Kata Laluan Pengguna</h3>
+        <div class="compact-card">
+            <h3>Tetapkan Semula Kata Laluan Pengguna</h3>
             <form th:action="@{/admin/reset-password}" method="post">
                 <div class="form-group">
                     <label class="form-label">Pilih Akaun Pengguna</label>
-                    <select name="userId" class="form-control" required>
-                        <option th:each="u : ${users}"
-                                th:value="${u.id}"
-                                th:text="${u.username} + ' (' + ${u.role} + (${u.sabbathClass != null ? ' - ' + u.sabbathClass.name : ''}) + ')'">
-                        </option>
+                    <select name="userId" class="form-control">
+                        <option th:each="u : ${users}" th:value="${u.id}" th:text="${u.username} + ' (' + ${u.role} + ')'"></option>
                     </select>
                 </div>
                 <div class="form-group">
                     <label class="form-label">Kata Laluan Baru</label>
                     <input type="text" name="newPassword" class="form-control" placeholder="Masukkan kata laluan baru..." required>
                 </div>
-                <button type="submit" class="btn-primary" style="width:100%;">Kemaskini Kata Laluan</button>
+                <button type="submit" class="btn-primary" style="width:100%;padding:9px;">Kemaskini Kata Laluan</button>
             </form>
         </div>
     </div>
 
-    <!-- MASTER RESET PANEL -->
-    <div class="card" style="border: 1.5px solid #F2B8B5; background: rgba(254, 242, 242, 0.95);">
-        <div style="margin-bottom:14px;">
-            <h3 style="color:#B3261E; margin-bottom:4px;">Master Reset Data mengikut Bahagian (Tahun 2027)</h3>
-            <p style="font-size:12.5px; color:#7F1D1D;">Gunakan fungsi ini untuk mengosongkan data ujian atau menetapkan semula sesuatu bahagian (Senarai ahli &amp; akaun pengguna kekal selamat).</p>
+    <div class="reset-strip">
+        <div>
+            <strong style="color:#B3261E;font-size:13.5px;">Master Reset Data (2027)</strong>
+            <div style="font-size:11px;color:#64748B;">Kosongkan data ujian (Senarai ahli &amp; akaun kekal selamat).</div>
         </div>
-
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px;">
-            <form th:action="@{/admin/master-reset}" method="post" onsubmit="return confirm('AMARAN: Padam SEMUA rekod kehadiran H/TH & tetamu Sekolah Sabat bagi semua kelas (Q1-Q4)?');">
-                <input type="hidden" name="targetSection" value="SEKOLAH_SABAT">
-                <button type="submit" class="btn-danger" style="width:100%; padding:11px;">Reset Semua Sekolah Sabat</button>
+        <div class="reset-btns">
+            <form th:action="@{/admin/master-reset}" method="post" onsubmit="return confirm('Padam SEMUA kehadiran Sekolah Sabat?')">
+                <input type="hidden" name="sec" value="SS"><button type="submit" class="btn-danger">Reset Sekolah Sabat</button>
             </form>
-
-            <form th:action="@{/admin/master-reset}" method="post" onsubmit="return confirm('AMARAN: Padam SEMUA rekod Pelayanan Peribadi (PM) & KSN bagi semua kelas (Q1-Q4)?');">
-                <input type="hidden" name="targetSection" value="PELAYANAN_PERIBADI">
-                <button type="submit" class="btn-danger" style="width:100%; padding:11px;">Reset Semua Pelayanan Peribadi</button>
+            <form th:action="@{/admin/master-reset}" method="post" onsubmit="return confirm('Padam SEMUA Pelayanan Peribadi?')">
+                <input type="hidden" name="sec" value="PM"><button type="submit" class="btn-danger">Reset Pelayanan Peribadi</button>
             </form>
-
-            <form th:action="@{/admin/master-reset}" method="post" onsubmit="return confirm('AMARAN: Padam SEMUA rekod Perbaktian II & catatan Laporan Pastor (Q1-Q4)?');">
-                <input type="hidden" name="targetSection" value="LAPORAN_PASTOR">
-                <button type="submit" class="btn-danger" style="width:100%; padding:11px;">Reset Semua Laporan Pastor</button>
+            <form th:action="@{/admin/master-reset}" method="post" onsubmit="return confirm('Padam SEMUA Laporan Pastor?')">
+                <input type="hidden" name="sec" value="PASTOR"><button type="submit" class="btn-danger">Reset Laporan Pastor</button>
             </form>
-
-            <form th:action="@{/admin/master-reset}" method="post" onsubmit="return confirm('AMARAN: Padam SEMUA rekod pergerakan keanggotaan & tandatangan Laporan Setiausaha (Q1-Q4)?');">
-                <input type="hidden" name="targetSection" value="LAPORAN_SETIAUSAHA">
-                <button type="submit" class="btn-danger" style="width:100%; padding:11px;">Reset Semua Laporan Setiausaha</button>
+            <form th:action="@{/admin/master-reset}" method="post" onsubmit="return confirm('Padam SEMUA Laporan Setiausaha?')">
+                <input type="hidden" name="sec" value="SEC"><button type="submit" class="btn-danger">Reset Laporan Setiausaha</button>
             </form>
-
-            <form th:action="@{/admin/master-reset}" method="post" onsubmit="return confirm('AMARAN KERAS: Padam SEMUA data kehadiran, PM, KSN, laporan & tandatangan untuk keseluruhan tahun 2027?');">
-                <input type="hidden" name="targetSection" value="ALL_DATA">
-                <button type="submit" class="btn-danger" style="width:100%; padding:11px; background:#B3261E; color:#FFFFFF;">MASTER RESET SEMUA (2027)</button>
+            <form th:action="@{/admin/master-reset}" method="post" onsubmit="return confirm('AMARAN: Padam SEMUA rekod 2027?')">
+                <input type="hidden" name="sec" value="ALL"><button type="submit" class="btn-danger" style="background:#B3261E;color:#FFF;">MASTER RESET SEMUA</button>
             </form>
         </div>
     </div>
 
-    <!-- Senarai Penuh Anggota & Pindah Kelas -->
-    <div class="card" style="padding:0; overflow:hidden;">
-        <div class="section-banner">
+    <div class="card" style="padding:0;overflow:hidden;border-radius:16px;">
+        <div class="section-banner" style="padding:11px 18px;font-size:12.5px;">
             <span>SENARAI PENUH ANGGOTA &amp; PINDAH KELAS (2027)</span>
+            <span id="visibleCount" style="font-size:11px;opacity:0.9;"></span>
         </div>
-        <div style="padding:18px 20px;">
-            <div class="table-scroll-wrap">
-                <table>
-                    <thead>
-                    <tr>
-                        <th style="width:55px; text-align:center;">BIL.</th>
-                        <th style="text-align:left;">NAMA ANGGOTA</th>
-                        <th style="width:75px; text-align:center;">UMUR</th>
-                        <th style="text-align:left;">KELAS SEMASA</th>
-                        <th style="width:290px; text-align:left;">PINDAH KE KELAS LAIN</th>
-                        <th style="width:95px; text-align:center;">TINDAKAN</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr th:each="m, iter : ${members}">
-                        <td style="text-align:center; font-weight:700;" th:text="${iter.count}">1</td>
-                        <td style="font-weight:700;" th:text="${m.fullName}">Nama Anggota</td>
-                        <td style="text-align:center;" th:text="${m.age != null ? m.age : '-'}">-</td>
-                        <td th:text="${m.sabbathClass.name}">Kelas Dewasa 1</td>
-                        <td>
-                            <form th:action="@{/admin/move-member}" method="post" style="display:flex; gap:6px; align-items:center;">
-                                <input type="hidden" name="memberId" th:value="${m.id}">
-                                <select name="targetClassId" class="form-control" style="padding:6px 10px; font-size:12.5px;">
-                                    <option th:each="c : ${classes}"
-                                            th:value="${c.id}"
-                                            th:text="${c.name}"
-                                            th:selected="${c.id == m.sabbathClass.id}">
-                                    </option>
-                                </select>
-                                <button type="submit" class="btn-primary" style="padding:7px 14px; font-size:12px; width:auto;">Pindah</button>
-                            </form>
-                        </td>
-                        <td style="text-align:center;">
-                            <form th:action="@{/admin/delete-member}" method="post" onsubmit="return confirm('Padam anggota ini?');">
-                                <input type="hidden" name="memberId" th:value="${m.id}">
-                                <button type="submit" class="btn-danger">Padam</button>
-                            </form>
-                        </td>
-                    </tr>
-                    <tr th:if="${#lists.isEmpty(members)}">
-                        <td colspan="6" style="text-align:center; padding:18px; color:#64748B;">Tiada anggota berdaftar.</td>
-                    </tr>
-                    </tbody>
-                </table>
+        <div class="filter-bar">
+            <div class="filter-pills" id="classPills">
+                <button type="button" class="f-pill active" onclick="setClassFilter('ALL', this)">Semua</button>
+                <button type="button" class="f-pill" th:each="c : ${classes}" th:data-cname="${c.name}" th:text="${c.name}" onclick="setClassFilter(this.dataset.cname, this)"></button>
             </div>
+            <input type="text" id="memberSearch" class="search-mini" placeholder="Cari nama anggota..." oninput="filterMembers()">
+        </div>
+        <div class="table-scroll-wrap" style="border:none;border-radius:0;">
+            <table class="compact-tbl">
+                <thead>
+                <tr>
+                    <th style="width:45px;text-align:center;">BIL.</th>
+                    <th style="text-align:left;">NAMA ANGGOTA</th>
+                    <th style="width:65px;text-align:center;">UMUR</th>
+                    <th style="width:170px;text-align:left;">KELAS SEMASA</th>
+                    <th style="width:245px;text-align:left;">PINDAH KE KELAS LAIN</th>
+                    <th style="width:85px;text-align:center;">TINDAKAN</th>
+                </tr>
+                </thead>
+                <tbody id="memberTbody">
+                <tr th:each="m, iter : ${members}" th:data-class="${m.sabbathClass.name}" th:data-name="${#strings.toLowerCase(m.fullName)}">
+                    <td class="row-num" style="text-align:center;font-weight:700;" th:text="${iter.count}"></td>
+                    <td style="font-weight:700;" th:text="${m.fullName}"></td>
+                    <td style="text-align:center;" th:text="${m.age != null ? m.age : '-'}"></td>
+                    <td th:text="${m.sabbathClass.name}"></td>
+                    <td>
+                        <form th:action="@{/admin/move-member}" method="post" style="display:flex;gap:5px;align-items:center;">
+                            <input type="hidden" name="memberId" th:value="${m.id}">
+                            <select name="targetClassId" class="form-control move-select">
+                                <option th:each="c : ${classes}" th:value="${c.id}" th:text="${c.name}" th:selected="${c.id == m.sabbathClass.id}"></option>
+                            </select>
+                            <button type="submit" class="btn-primary btn-mini">Pindah</button>
+                        </form>
+                    </td>
+                    <td style="text-align:center;">
+                        <form th:action="@{/admin/delete-member}" method="post" onsubmit="return confirm('Padam anggota ini?')">
+                            <input type="hidden" name="memberId" th:value="${m.id}">
+                            <button type="submit" class="btn-danger btn-mini">Padam</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
         </div>
     </div>
 </div>
 
-<footer class="official-footer">
-    © 2027 Gereja Seventh-Day Adventist PKT 5, Rancangan Sg. Manila, Sandakan • Portal Kehadiran 27
-</footer>
+<script>
+    let activeClass = 'ALL';
+    function setClassFilter(cname, btn) {
+        activeClass = cname;
+        document.querySelectorAll('.f-pill').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        filterMembers();
+    }
+    function filterMembers() {
+        const q = document.getElementById('memberSearch').value.trim().toLowerCase();
+        let count = 0;
+        document.querySelectorAll('#memberTbody tr').forEach(tr => {
+            const matchClass = (activeClass === 'ALL' || tr.dataset.class === activeClass);
+            const matchName = (!q || tr.dataset.name.includes(q));
+            if (matchClass && matchName) {
+                tr.style.display = '';
+                count++;
+                tr.querySelector('.row-num').textContent = count;
+            } else {
+                tr.style.display = 'none';
+            }
+        });
+        document.getElementById('visibleCount').textContent = 'Paparan: ' + count + ' anggota';
+    }
+    document.addEventListener('DOMContentLoaded', filterMembers);
+</script>
 </body>
 </html>
