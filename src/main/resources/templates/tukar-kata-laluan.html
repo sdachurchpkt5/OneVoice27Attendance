@@ -1,25 +1,67 @@
 <!DOCTYPE html>
-<html lang="ms" xmlns:th="http://thymeleaf.org">
+<html xmlns:th="http://thymeleaf.org" lang="ms">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tukar Kata Laluan | SDA PKT 5</title>
-    <link rel="stylesheet" th:href="@{/style.css?v=5}">
+    <title>Tukar Kata Laluan | Portal Kehadiran 27</title>
+    <style>
+        :root {
+            --m3-primary: #6750A4;
+            --m3-primary-container: #EADDFF;
+            --m3-on-primary-container: #21005D;
+            --m3-surface: #FEF7FF;
+            --m3-surface-container: #F3EDF7;
+            --m3-outline: #79747E;
+            --m3-outline-variant: #CAC4D0;
+            --m3-error: #B3261E;
+            --m3-error-container: #F9DEDC;
+        }
+        * { box-sizing:border-box; margin:0; padding:0; font-family:'Google Sans','Segoe UI',system-ui,-apple-system,sans-serif; }
+        body { background:#141218; color:#1D1B20; min-height:100vh; padding-bottom:32px; }
+        .mission-masthead { background:#1D1B20; color:#CAC4D0; font-size:10.5px; font-weight:600; padding:6px 20px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; border-bottom:1px solid #322F35; }
+        .navbar { background:#211F26; padding:10px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid #36343B; position:sticky; top:0; z-index:100; }
+        .brand-box { display:flex; align-items:center; gap:10px; }
+        .sda-logo-box { width:40px; height:40px; background:var(--m3-primary-container); padding:3px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+        .brand-kicker { font-size:9.5px; font-weight:700; letter-spacing:0.8px; color:#D0BCFF; }
+        .brand-title { font-size:15px; font-weight:800; color:#E6E0E9; }
+        .brand-sub { font-size:11px; color:#CAC4D0; }
+        .nav-links { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+        .btn-nav { display:inline-flex; align-items:center; gap:5px; padding:6px 13px; border-radius:999px; background:#2B2930; color:#E6E0E9; font-size:11.5px; font-weight:600; text-decoration:none; border:1px solid #49454F; cursor:pointer; }
+        .btn-nav:hover, .btn-nav.active { background:var(--m3-primary-container); color:var(--m3-on-primary-container); border-color:transparent; }
+
+        .m3-wrap { max-width:460px; margin:28px auto; padding:0 16px; }
+        .m3-card { background:var(--m3-surface-container); border-radius:24px; padding:22px 24px; border:1px solid var(--m3-outline-variant); }
+        .m3-card h2 { font-size:17px; font-weight:800; color:#1D1B20; margin-bottom:4px; }
+        .m3-card p { font-size:12px; color:#49454F; margin-bottom:16px; }
+        .m3-field { margin-bottom:12px; }
+        .m3-label { display:block; font-size:11.5px; font-weight:700; color:#49454F; margin-bottom:4px; }
+        .m3-input { width:100%; height:40px; padding:0 14px; border-radius:12px; border:1px solid var(--m3-outline); background:var(--m3-surface); color:#1D1B20; font-size:13px; font-weight:600; }
+        .m3-btn { width:100%; height:40px; border-radius:999px; border:none; background:var(--m3-primary); color:#FFF; font-size:13px; font-weight:700; cursor:pointer; margin-top:6px; }
+        .alert-ok { background:#E8F5E9; color:#146C2E; padding:10px 14px; border-radius:14px; font-size:12px; font-weight:700; margin-bottom:12px; }
+        .alert-err { background:var(--m3-error-container); color:var(--m3-error); padding:10px 14px; border-radius:14px; font-size:12px; font-weight:700; margin-bottom:12px; }
+    </style>
 </head>
 <body>
-
 <div class="mission-masthead">
     <span>SABAH MISSION OF SEVENTH-DAY ADVENTISTS • P.O. BOX 7, 89257 TAMPARULI, SABAH</span>
     <span>JEMAAT: GEREJA SEVENTH-DAY ADVENTIST PKT 5, RANCANGAN SG. MANILA, SANDAKAN</span>
 </div>
-
 <nav class="navbar">
     <div class="brand-box">
-        <img th:src="@{/images/sda-logo.png}" alt="SDA Logo" class="sda-logo-img">
+        <div class="sda-logo-box">
+            <svg viewBox="0 0 100 100" width="34" height="34">
+                <circle cx="50" cy="50" r="48" fill="#003366"/>
+                <path d="M18 72 C32 67, 45 71, 50 76 C55 71, 68 67, 82 72 L79 80 C67 75, 55 79, 50 84 C45 79, 33 75, 21 80 Z" fill="#FFFFFF"/>
+                <path d="M50 15 C59 27, 62 39, 53 50 C48 56, 44 61, 47 68 C40 62, 37 52, 43 41 C48 32, 52 24, 50 15 Z" fill="#FFFFFF"/>
+                <path d="M62 31 C69 40, 71 50, 63 59 C59 64, 55 68, 57 73 C51 68, 49 60, 54 51 C58 43, 62 37, 62 31 Z" fill="#FFFFFF"/>
+                <rect x="48" y="46" width="4" height="28" fill="#003366"/>
+                <rect x="38" y="55" width="24" height="4" fill="#003366"/>
+            </svg>
+        </div>
         <div>
             <div class="brand-kicker">MISSION OF SEVENTH-DAY ADVENTISTS SABAH</div>
             <div class="brand-title">GEREJA SEVENTH-DAY ADVENTIST PKT 5</div>
-            <div class="brand-sub">Tetapan Keselamatan Akaun • Portal Kehadiran 27</div>
+            <div class="brand-sub">Portal Kehadiran 27 • Material 3</div>
         </div>
     </div>
     <div class="nav-links">
@@ -27,71 +69,39 @@
         <a th:href="@{/pelayanan-peribadi}" class="btn-nav">Pelayanan Peribadi</a>
         <a th:href="@{/laporan-pastor}" class="btn-nav">Laporan Pastor</a>
         <a th:href="@{/laporan-setiausaha}" class="btn-nav">Laporan Setiausaha</a>
+        <a th:href="@{/borang-a}" class="btn-nav">Borang A</a>
         <a th:if="${user.role == 'ADMIN'}" th:href="@{/admin}" class="btn-nav">Panel Admin</a>
+        <a th:href="@{/tukar-kata-laluan}" class="btn-nav active">Kata Laluan</a>
         <form th:action="@{/logout}" method="post" style="display:inline;">
-            <button type="submit" class="btn-nav" style="background:rgba(179,38,30,0.55); border-color:#F2B8B5;">Keluar</button>
+            <button type="submit" class="btn-nav" style="background:#5C1916;border-color:#8C1D18;">Keluar</button>
         </form>
     </div>
 </nav>
 
-<div class="wide-container" style="max-width:520px; margin-top:32px;">
-    <div th:if="${param.saved}" class="alert-success" style="text-align:center;">
-        Kata laluan baru anda telah berjaya disimpan!
-    </div>
+<div class="m3-wrap">
+    <div th:if="${param.saved}" class="alert-ok">Kata laluan berjaya dikemaskini!</div>
+    <div th:if="${param.error == 'mismatch'}" class="alert-err">Pengesahan kata laluan baru tidak sepadan!</div>
+    <div th:if="${param.error == 'wrong'}" class="alert-err">Kata laluan semasa tidak tepat!</div>
 
-    <div class="card" style="padding:28px 26px; border-radius:24px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:18px;">
-            <div>
-                <h2 style="font-size:19px; font-weight:800; color:#1D1B20;">Tukar Kata Laluan</h2>
-                <p style="font-size:12.5px; color:#49454F; margin-top:2px;">Kemaskini kata laluan akaun anda</p>
+    <div class="m3-card">
+        <h2>Tukar Kata Laluan</h2>
+        <p th:text="'Akaun aktif: ' + ${user.username}">Akaun aktif: admin</p>
+        <form th:action="@{/tukar-kata-laluan}" method="post">
+            <div class="m3-field">
+                <label class="m3-label">Kata Laluan Semasa</label>
+                <input type="password" name="currentPassword" class="m3-input" required>
             </div>
-            <span class="doc-ref-tag" th:text="'Akaun: ' + ${user.username}">Akaun: admin</span>
-        </div>
-
-        <form th:action="@{/tukar-kata-laluan}" method="post" onsubmit="return validatePass()">
-            <div class="form-group">
-                <label class="form-label">Kata Laluan Baru</label>
-                <input type="password"
-                       id="newPassword"
-                       name="newPassword"
-                       class="form-control"
-                       placeholder="Masukkan kata laluan baru..."
-                       minlength="4"
-                       required>
+            <div class="m3-field">
+                <label class="m3-label">Kata Laluan Baru</label>
+                <input type="password" name="newPassword" class="m3-input" required>
             </div>
-
-            <div class="form-group" style="margin-bottom:20px;">
-                <label class="form-label">Sahkan Kata Laluan Baru</label>
-                <input type="password"
-                       id="confirmPassword"
-                       class="form-control"
-                       placeholder="Ulang kata laluan baru..."
-                       minlength="4"
-                       required>
+            <div class="m3-field">
+                <label class="m3-label">Sahkan Kata Laluan Baru</label>
+                <input type="password" name="confirmPassword" class="m3-input" required>
             </div>
-
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-                <a th:href="@{/}" class="btn-nav" style="background:#E8DEF8; color:#1D192B; border-color:#CAC4D0;">Kembali</a>
-                <button type="submit" class="btn-save">Simpan Kata Laluan</button>
-            </div>
+            <button type="submit" class="m3-btn">Simpan Kata Laluan Baru</button>
         </form>
     </div>
 </div>
-
-<footer class="official-footer">
-    © 2027 Gereja Seventh-Day Adventist PKT 5, Rancangan Sg. Manila, Sandakan • Portal Kehadiran 27
-</footer>
-
-<script>
-    function validatePass() {
-        const p1 = document.getElementById('newPassword').value;
-        const p2 = document.getElementById('confirmPassword').value;
-        if (p1 !== p2) {
-            alert('Kata laluan baru dan pengesahan kata laluan tidak sepadan!');
-            return false;
-        }
-        return true;
-    }
-</script>
 </body>
 </html>

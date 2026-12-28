@@ -175,19 +175,19 @@
         </div>
         <div class="m3-reset-group">
             <form th:action="@{/admin/master-reset}" method="post" onsubmit="return confirm('Padam SEMUA kehadiran Sekolah Sabat?')">
-                <input type="hidden" name="sec" value="SS"><button type="submit" class="m3-btn-err">Reset Sekolah Sabat</button>
+                <input type="hidden" name="sec" value="SEKOLAH_SABAT"><button type="submit" class="m3-btn-err">Reset Sekolah Sabat</button>
             </form>
             <form th:action="@{/admin/master-reset}" method="post" onsubmit="return confirm('Padam SEMUA Pelayanan Peribadi?')">
-                <input type="hidden" name="sec" value="PM"><button type="submit" class="m3-btn-err">Reset Pelayanan Peribadi</button>
+                <input type="hidden" name="sec" value="PELAYANAN_PERIBADI"><button type="submit" class="m3-btn-err">Reset Pelayanan Peribadi</button>
             </form>
             <form th:action="@{/admin/master-reset}" method="post" onsubmit="return confirm('Padam SEMUA Laporan Pastor?')">
-                <input type="hidden" name="sec" value="PASTOR"><button type="submit" class="m3-btn-err">Reset Laporan Pastor</button>
+                <input type="hidden" name="sec" value="LAPORAN_PASTOR"><button type="submit" class="m3-btn-err">Reset Laporan Pastor</button>
             </form>
             <form th:action="@{/admin/master-reset}" method="post" onsubmit="return confirm('Padam SEMUA Laporan Setiausaha?')">
-                <input type="hidden" name="sec" value="SEC"><button type="submit" class="m3-btn-err">Reset Laporan Setiausaha</button>
+                <input type="hidden" name="sec" value="LAPORAN_SETIAUSAHA"><button type="submit" class="m3-btn-err">Reset Laporan Setiausaha</button>
             </form>
             <form th:action="@{/admin/master-reset}" method="post" onsubmit="return confirm('AMARAN: Padam SEMUA rekod 2027?')">
-                <input type="hidden" name="sec" value="ALL"><button type="submit" class="m3-btn-err" style="background:var(--m3-error);color:#FFF;">MASTER RESET SEMUA</button>
+                <input type="hidden" name="sec" value="ALL_DATA"><button type="submit" class="m3-btn-err" style="background:var(--m3-error);color:#FFF;">MASTER RESET SEMUA</button>
             </form>
         </div>
     </div>

@@ -1,526 +1,287 @@
 <!DOCTYPE html>
-<html lang="ms" xmlns:th="http://thymeleaf.org">
+<html xmlns:th="http://thymeleaf.org" lang="ms">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Laporan Suku-Tahun Setiausaha 2027 | SDA PKT 5</title>
-    <link rel="stylesheet" th:href="@{/style.css?v=5}">
+    <title>Laporan Setiausaha 2027 | SDA PKT 5</title>
     <style>
-        .table-scroll-wrap {
-            overflow-x: auto;
-            -webkit-overflow-scrolling: touch;
-            border-radius: 16px;
+        :root {
+            --m3-primary: #6750A4;
+            --m3-primary-container: #EADDFF;
+            --m3-on-primary-container: #21005D;
+            --m3-tertiary: #0F766E;
+            --m3-surface: #FEF7FF;
+            --m3-surface-low: #F7F2FA;
+            --m3-surface-container: #F3EDF7;
+            --m3-surface-high: #ECE6F0;
+            --m3-outline: #79747E;
+            --m3-outline-variant: #CAC4D0;
+            --m3-error: #B3261E;
+            --m3-error-container: #F9DEDC;
         }
-        .sec-3col-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 16px;
-            margin-bottom: 18px;
-        }
-        @media (max-width: 960px) {
-            .sec-3col-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-        .sec-box {
-            background: rgba(255, 255, 255, 0.96);
-            border-radius: 20px;
-            overflow: hidden;
-            border: 1px solid #CAC4D0;
-            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
-            display: flex;
-            flex-direction: column;
-        }
-        .sec-box-head-purple {
-            background: linear-gradient(135deg, #4F378B, #6750A4);
-            color: #FFFFFF;
-            padding: 12px 14px;
-            font-size: 11.5px;
-            font-weight: 800;
-            text-align: center;
-            letter-spacing: 0.3px;
-        }
-        .sec-box-head-teal {
-            background: linear-gradient(135deg, #0F766E, #0D9488);
-            color: #FFFFFF;
-            padding: 12px 14px;
-            font-size: 11.5px;
-            font-weight: 800;
-            text-align: center;
-            letter-spacing: 0.3px;
-        }
-        .sec-stat-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px 16px;
-            border-bottom: 1px solid #ECE6F0;
-            font-size: 12.5px;
-            font-weight: 600;
-            color: #1D1B20;
-        }
-        .sec-stat-val {
-            font-weight: 800;
-            font-size: 14px;
-            min-width: 48px;
-            text-align: center;
-            padding: 3px 10px;
-            border-radius: 999px;
-            background: #F3EDF7;
-            color: #21005D;
-        }
-        .sec-stat-yellow {
-            background: #FEF9C3 !important;
-            color: #713F12 !important;
-            border: 1px solid #FDE047;
-        }
-        .sec-stat-total {
-            margin-top: auto;
-            background: #EADDFF;
-            color: #21005D;
-            font-weight: 800;
-            border-top: 1.5px solid #6750A4;
-            border-bottom: none;
-        }
-        .mov-table th {
-            background: #0F766E !important;
-            color: #FFFFFF !important;
-            font-size: 11px !important;
-            text-align: center;
-            white-space: nowrap;
-        }
-        .mov-table td {
-            white-space: nowrap;
-        }
-        .check-tick {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 24px;
-            height: 24px;
-            border-radius: 999px;
-            background: #DCFCE7;
-            color: #15803D;
-            font-weight: 800;
-            font-size: 13px;
-        }
-        .sig-grid-2 {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-            gap: 18px;
-            margin-top: 22px;
-            padding-top: 18px;
-            border-top: 1.5px dashed #CBD5E1;
-        }
-        .sig-box {
-            background: #F8FAFC;
-            border: 1.5px solid #CBD5E1;
-            border-radius: 18px;
-            padding: 16px 18px;
-        }
-        .sig-canvas-wrap {
-            margin-top: 10px;
-            background: #FFFFFF;
-            border: 1.5px dashed #94A3B8;
-            border-radius: 14px;
-            position: relative;
-            overflow: hidden;
-            touch-action: none;
-        }
-        .sig-canvas {
-            width: 100%;
-            height: 130px;
-            display: block;
-            cursor: crosshair;
-        }
-        .sig-saved-img {
-            max-height: 120px;
-            max-width: 100%;
-            display: block;
-            margin: 8px auto;
-        }
-        .arahan-box {
-            margin-top: 16px;
-            background: #FEF9C3;
-            border: 1px solid #FDE047;
-            color: #713F12;
-            padding: 11px 15px;
-            border-radius: 14px;
-            font-size: 12px;
-            font-style: italic;
-            font-weight: 600;
-        }
+        * { box-sizing:border-box; margin:0; padding:0; font-family:'Google Sans','Segoe UI',system-ui,-apple-system,sans-serif; }
+        body { background:#141218; color:#1D1B20; min-height:100vh; padding-bottom:32px; }
+        .mission-masthead { background:#1D1B20; color:#CAC4D0; font-size:10.5px; font-weight:600; padding:6px 20px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; border-bottom:1px solid #322F35; }
+        .navbar { background:#211F26; padding:10px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid #36343B; position:sticky; top:0; z-index:100; }
+        .brand-box { display:flex; align-items:center; gap:10px; }
+        .sda-logo-box { width:40px; height:40px; background:var(--m3-primary-container); padding:3px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+        .brand-kicker { font-size:9.5px; font-weight:700; letter-spacing:0.8px; color:#D0BCFF; }
+        .brand-title { font-size:15px; font-weight:800; color:#E6E0E9; }
+        .brand-sub { font-size:11px; color:#CAC4D0; }
+        .nav-links { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+        .btn-nav { display:inline-flex; align-items:center; gap:5px; padding:6px 13px; border-radius:999px; background:#2B2930; color:#E6E0E9; font-size:11.5px; font-weight:600; text-decoration:none; border:1px solid #49454F; cursor:pointer; }
+        .btn-nav:hover, .btn-nav.active { background:var(--m3-primary-container); color:var(--m3-on-primary-container); border-color:transparent; }
+
+        .m3-wrap { max-width:1080px; margin:14px auto; padding:0 14px; }
+        .m3-header-card { background:var(--m3-surface-container); border-radius:20px; padding:12px 18px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border:1px solid var(--m3-outline-variant); }
+        .m3-title { font-size:15.5px; font-weight:800; color:#1D1B20; }
+        .m3-sub { font-size:11.5px; font-weight:600; color:#49454F; margin-top:1px; }
+        .m3-input { height:34px; padding:0 12px; border-radius:12px; border:1px solid var(--m3-outline); background:var(--m3-surface); font-size:12px; font-weight:600; }
+
+        .sec-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:10px; margin-bottom:12px; }
+        .sec-box { background:var(--m3-surface); border-radius:18px; overflow:hidden; border:1px solid var(--m3-outline-variant); }
+        .sec-head { background:var(--m3-primary); color:#FFF; padding:9px; font-size:11px; font-weight:800; text-align:center; }
+        .sec-row { display:flex; justify-content:space-between; padding:7px 14px; border-bottom:1px solid var(--m3-surface-high); font-size:12px; font-weight:600; }
+
+        .m3-card { background:var(--m3-surface); border-radius:20px; overflow:hidden; border:1px solid var(--m3-outline-variant); }
+        .m3-banner { background:var(--m3-primary); color:#FFF; padding:10px 16px; font-size:12px; font-weight:700; }
+        .m3-body { padding:14px 16px; }
+        .add-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin-bottom:12px; }
+        table { width:100%; border-collapse:collapse; font-size:12px; }
+        th, td { border:1px solid var(--m3-outline-variant); padding:6px 8px; }
+        thead th { background:var(--m3-surface-high); font-size:10px; font-weight:800; }
+
+        .sig-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; margin-top:14px; }
+        .sig-box { background:var(--m3-surface-low); border:1px solid var(--m3-outline-variant); border-radius:16px; padding:12px; }
+        .sig-wrap { margin-top:8px; background:#FFF; border:1.5px dashed var(--m3-outline); border-radius:12px; touch-action:none; }
+        .sig-cv { width:100%; height:110px; display:block; cursor:crosshair; }
+
+        .m3-btn-filled { height:36px; padding:0 18px; border-radius:999px; border:none; background:var(--m3-primary); color:#FFF; font-size:12px; font-weight:700; cursor:pointer; }
+        .m3-btn-err { height:30px; padding:0 12px; border-radius:999px; border:1px solid #F2B8B5; background:var(--m3-error-container); color:var(--m3-error); font-size:11px; font-weight:700; cursor:pointer; }
+        .alert-success { background:#E8F5E9; color:#146C2E; padding:9px 14px; border-radius:14px; font-size:12px; font-weight:700; margin-bottom:10px; }
+        .alert-error { background:var(--m3-error-container); color:var(--m3-error); padding:9px 14px; border-radius:14px; font-size:12px; font-weight:700; margin-bottom:10px; }
+        .official-footer { text-align:center; color:#CAC4D0; font-size:11px; margin-top:16px; }
+        @media print { .no-print,.navbar,.mission-masthead,.official-footer{display:none!important;} body{background:#FFF!important;} }
     </style>
 </head>
 <body>
-
 <div class="mission-masthead">
     <span>SABAH MISSION OF SEVENTH-DAY ADVENTISTS • P.O. BOX 7, 89257 TAMPARULI, SABAH</span>
     <span>JEMAAT: GEREJA SEVENTH-DAY ADVENTIST PKT 5, RANCANGAN SG. MANILA, SANDAKAN</span>
 </div>
-
 <nav class="navbar">
     <div class="brand-box">
-        <img th:src="@{/images/sda-logo.png}" alt="SDA Logo" class="sda-logo-img">
+        <div class="sda-logo-box">
+            <svg viewBox="0 0 100 100" width="34" height="34">
+                <circle cx="50" cy="50" r="48" fill="#003366"/>
+                <path d="M18 72 C32 67, 45 71, 50 76 C55 71, 68 67, 82 72 L79 80 C67 75, 55 79, 50 84 C45 79, 33 75, 21 80 Z" fill="#FFFFFF"/>
+                <path d="M50 15 C59 27, 62 39, 53 50 C48 56, 44 61, 47 68 C40 62, 37 52, 43 41 C48 32, 52 24, 50 15 Z" fill="#FFFFFF"/>
+                <path d="M62 31 C69 40, 71 50, 63 59 C59 64, 55 68, 57 73 C51 68, 49 60, 54 51 C58 43, 62 37, 62 31 Z" fill="#FFFFFF"/>
+                <rect x="48" y="46" width="4" height="28" fill="#003366"/>
+                <rect x="38" y="55" width="24" height="4" fill="#003366"/>
+            </svg>
+        </div>
         <div>
             <div class="brand-kicker">MISSION OF SEVENTH-DAY ADVENTISTS SABAH</div>
             <div class="brand-title">GEREJA SEVENTH-DAY ADVENTIST PKT 5</div>
-            <div class="brand-sub">Laporan Suku-Tahun Setiausaha Gereja • Tahun 2027</div>
+            <div class="brand-sub">Laporan Setiausaha • Tahun 2027</div>
         </div>
     </div>
     <div class="nav-links">
         <a th:href="@{/sekolah-sabat(quarter=${quarter})}" class="btn-nav">Sekolah Sabat</a>
         <a th:href="@{/pelayanan-peribadi(quarter=${quarter})}" class="btn-nav">Pelayanan Peribadi</a>
         <a th:href="@{/laporan-pastor(quarter=${quarter})}" class="btn-nav">Laporan Pastor</a>
+        <a th:href="@{/laporan-setiausaha(quarter=${quarter})}" class="btn-nav active">Laporan Setiausaha</a>
+        <a th:href="@{/borang-a(quarter=${quarter})}" class="btn-nav">Borang A</a>
         <a th:if="${user.role == 'ADMIN'}" th:href="@{/admin}" class="btn-nav">Panel Admin</a>
         <a th:href="@{/tukar-kata-laluan}" class="btn-nav">Kata Laluan</a>
-        <a th:href="@{/export-excel(quarter=${quarter})}" class="btn-nav" style="background:rgba(13,148,136,0.55); border-color:#5EEAD4;">Muat Turun Excel</a>
+        <a th:href="@{/export-excel(quarter=${quarter})}" class="btn-nav">Muat Turun Excel</a>
         <button type="button" onclick="window.print()" class="btn-nav">Cetak</button>
         <form th:action="@{/logout}" method="post" style="display:inline;">
-            <button type="submit" class="btn-nav" style="background:rgba(179,38,30,0.55); border-color:#F2B8B5;">Keluar</button>
+            <button type="submit" class="btn-nav" style="background:#5C1916;border-color:#8C1D18;">Keluar</button>
         </form>
     </div>
 </nav>
 
-<div class="wide-container">
-    <div th:if="${param.saved}" class="alert-success">Laporan &amp; tandatangan Setiausaha berjaya disimpan!</div>
-    <div th:if="${param.reset}" class="alert-error">Data pergerakan keanggotaan &amp; tandatangan bagi suku-tahun ini telah ditetapkan semula (Reset)!</div>
-    <div th:if="${param.deleted}" class="alert-error">Rekod pergerakan keanggotaan telah dipadam.</div>
-    <div th:if="${param.readonly}" class="alert-error">Mod Paparan Sahaja: Hanya Admin &amp; Setiausaha boleh mengemaskini laporan ini.</div>
+<div class="m3-wrap">
+    <div th:if="${param.saved}" class="alert-success">Laporan &amp; tandatangan berjaya disimpan!</div>
+    <div th:if="${param.reset}" class="alert-error">Data suku-tahun ini telah ditetapkan semula!</div>
 
-    <!-- Header Card + Quarter Filter -->
-    <div class="doc-ref-bar">
+    <div class="m3-header-card">
         <div>
-            <div class="doc-ref-title" th:text="'LAPORAN SUKU-TAHUN SETIAUSAHA GEREJA — SUKU TAHUN ' + ${quarter} + ' (2027)'">LAPORAN SUKU-TAHUN SETIAUSAHA GEREJA</div>
-            <div class="doc-ref-meta">GEREJA PERINGKAT 5 SUNGAI MANILA • PETI SURAT 1128, 90000 SANDAKAN, SABAH</div>
+            <div class="m3-title" th:text="'LAPORAN SUKU-TAHUN SETIAUSAHA GEREJA — SUKU TAHUN ' + ${quarter} + ' (2027)'">LAPORAN SUKU-TAHUN SETIAUSAHA</div>
+            <div class="m3-sub">GEREJA PERINGKAT 5 SUNGAI MANILA • PETI SURAT 1128, 90000 SANDAKAN</div>
         </div>
-        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-            <form method="get" th:action="@{/laporan-setiausaha}" class="no-print">
-                <select name="quarter" class="form-control" style="padding:7px 14px; font-size:12.5px;" onchange="this.form.submit()">
-                    <option value="1" th:selected="${quarter == 1}">Suku Tahun 1 (2027)</option>
-                    <option value="2" th:selected="${quarter == 2}">Suku Tahun 2 (2027)</option>
-                    <option value="3" th:selected="${quarter == 3}">Suku Tahun 3 (2027)</option>
-                    <option value="4" th:selected="${quarter == 4}">Suku Tahun 4 (2027)</option>
-                </select>
-            </form>
-            <span th:if="${!canEdit}" class="doc-ref-tag" style="background:#FEF3C7; color:#92400E; border-color:#FCD34D;">MOD PAPARAN SAHAJA</span>
-            <span class="doc-ref-tag" th:text="'Log Masuk: ' + ${user.username}">Log Masuk: admin</span>
+        <form th:action="@{/laporan-setiausaha}" method="get" class="no-print">
+            <select name="quarter" class="m3-input" onchange="this.form.submit()">
+                <option value="1" th:selected="${quarter == 1}">Suku Tahun 1</option>
+                <option value="2" th:selected="${quarter == 2}">Suku Tahun 2</option>
+                <option value="3" th:selected="${quarter == 3}">Suku Tahun 3</option>
+                <option value="4" th:selected="${quarter == 4}">Suku Tahun 4</option>
+            </select>
+        </form>
+    </div>
+
+    <div class="sec-grid">
+        <div class="sec-box">
+            <div class="sec-head">ANGGOTA MASUK MELALUI</div>
+            <div class="sec-row"><span>Baptisan</span><strong th:text="${baptisanCount}">0</strong></div>
+            <div class="sec-row"><span>Pengakuan Iman</span><strong th:text="${pengakuanCount}">0</strong></div>
+            <div class="sec-row"><span>Perpindahan</span><strong th:text="${pindahMasukCount}">0</strong></div>
+            <div class="sec-row" style="background:#EADDFF;"><span>Jumlah Masuk</span><strong th:text="${jumlahMasuk}">0</strong></div>
+        </div>
+        <div class="sec-box">
+            <div class="sec-head">ANGGOTA DIGUGURKAN MELALUI</div>
+            <div class="sec-row"><span>Perpindahan</span><strong th:text="${pindahKeluarCount}">0</strong></div>
+            <div class="sec-row"><span>Kemurtadan</span><strong th:text="${murtadCount}">0</strong></div>
+            <div class="sec-row"><span>Kematian</span><strong th:text="${kematianCount}">0</strong></div>
+            <div class="sec-row"><span>Tidak Dikesan</span><strong th:text="${hilangCount}">0</strong></div>
+            <div class="sec-row" style="background:#EADDFF;"><span>Jumlah Digugurkan</span><strong th:text="${jumlahDigugurkan}">0</strong></div>
+        </div>
+        <div class="sec-box">
+            <div class="sec-head" style="background:var(--m3-tertiary);">RINGKASAN KEANGGOTAAN</div>
+            <div class="sec-row"><span>Anggota Suku Lalu</span><strong th:text="${baseMembers}">72</strong></div>
+            <div class="sec-row"><span>Anggota Suku Ini (A)</span><strong th:text="${totalMembersThisQuarter}">72</strong></div>
+            <div class="sec-row"><span>Purata Sekolah Sabat (B)</span><strong th:text="${avgSabbathSchool}">0.0</strong></div>
+            <div class="sec-row"><span>Purata Perbaktian II (C)</span><strong th:text="${avgPerbaktian2}">0.0</strong></div>
+            <div class="sec-row" style="background:#CCFBF1;"><span>Komposit (A+B+C)/3</span><strong th:text="${compositeMembership}">0.0</strong></div>
         </div>
     </div>
 
-    <!-- 3-Column Excel Summary Grid -->
-    <div class="sec-3col-grid">
-        <div class="sec-box">
-            <div class="sec-box-head-purple">BILANGAN ANGGOTA YANG MASUK MELALUI</div>
-            <div class="sec-stat-row">
-                <span>Baptisan</span>
-                <span class="sec-stat-val" th:text="${baptisanCount}">0</span>
-            </div>
-            <div class="sec-stat-row">
-                <span>Pengakuan Iman</span>
-                <span class="sec-stat-val" th:text="${pengakuanCount}">0</span>
-            </div>
-            <div class="sec-stat-row">
-                <span>Perpindahan</span>
-                <span class="sec-stat-val" th:text="${pindahMasukCount}">0</span>
-            </div>
-            <div class="sec-stat-row sec-stat-total">
-                <span>Jumlah Masuk</span>
-                <span class="sec-stat-val" style="background:#6750A4; color:#fff;" th:text="${jumlahMasuk}">0</span>
-            </div>
-        </div>
-
-        <div class="sec-box">
-            <div class="sec-box-head-purple">BILANGAN ANGGOTA YANG DIGUGURKAN MELALUI</div>
-            <div class="sec-stat-row">
-                <span>Perpindahan</span>
-                <span class="sec-stat-val" th:text="${pindahKeluarCount}">0</span>
-            </div>
-            <div class="sec-stat-row">
-                <span>Kemurtadan</span>
-                <span class="sec-stat-val" th:text="${murtadCount}">0</span>
-            </div>
-            <div class="sec-stat-row">
-                <span>Kematian</span>
-                <span class="sec-stat-val" th:text="${kematianCount}">0</span>
-            </div>
-            <div class="sec-stat-row">
-                <span>Tidak boleh dikesan</span>
-                <span class="sec-stat-val" th:text="${hilangCount}">0</span>
-            </div>
-            <div class="sec-stat-row sec-stat-total">
-                <span>Jumlah Digugurkan</span>
-                <span class="sec-stat-val" style="background:#6750A4; color:#fff;" th:text="${jumlahDigugurkan}">0</span>
-            </div>
-        </div>
-
-        <div class="sec-box">
-            <div class="sec-box-head-teal">MAKLUMAT LAIN &amp; RINGKASAN KEANGGOTAAN</div>
-            <div class="sec-stat-row">
-                <span>Jumlah anggota suku-tahun yang lalu</span>
-                <span class="sec-stat-val sec-stat-yellow" th:text="${baseMembers}">72</span>
-            </div>
-            <div class="sec-stat-row">
-                <span>Jumlah anggota suku-tahun ini (A)</span>
-                <span class="sec-stat-val" th:text="${totalA}">72</span>
-            </div>
-            <div class="sec-stat-row">
-                <span>Purata Kehadiran Sekolah Sabat (B)</span>
-                <span class="sec-stat-val sec-stat-yellow" th:text="${avgB}">0.0</span>
-            </div>
-            <div class="sec-stat-row">
-                <span>Purata Kehadiran Perbaktian II (C)</span>
-                <span class="sec-stat-val sec-stat-yellow" th:text="${avgC}">0.0</span>
-            </div>
-            <div class="sec-stat-row sec-stat-total" style="background:#CCFBF1; color:#115E59; border-color:#0D9488;">
-                <span>Keanggotaan Komposit (A+B+C)/3</span>
-                <span class="sec-stat-val" style="background:#0F766E; color:#fff;" th:text="${composite}">24.0</span>
-            </div>
-        </div>
-    </div>
-
-    <!-- Rekod Terperinci Pergerakan Anggota + Digital Signature Pads -->
-    <div class="card" style="padding:0; overflow:hidden;">
-        <div class="section-banner">
-            <span>REKOD TERPERINCI PERGERAKAN ANGGOTA (Sila isi butiran di bawah untuk pengiraan automatik di atas)</span>
-        </div>
-        <div style="padding:18px 20px;">
-            <form th:if="${canEdit}" th:action="@{/laporan-setiausaha/add-movement}" method="post" class="no-print" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:10px; margin-bottom:18px;">
+    <div class="m3-card">
+        <div class="m3-banner">REKOD PERGERAKAN ANGGOTA &amp; TANDATANGAN DIGITAL</div>
+        <div class="m3-body">
+            <form th:if="${canEdit}" th:action="@{/laporan-setiausaha/add-movement}" method="post" class="add-grid no-print">
                 <input type="hidden" name="quarter" th:value="${quarter}">
-                <input type="text" name="fullName" class="form-control" placeholder="Nama Penuh Anggota..." required>
-                <select name="movementType" class="form-control" required>
+                <input type="text" name="fullName" class="m3-input" placeholder="Nama Penuh..." required>
+                <select name="movementType" class="m3-input">
                     <option value="BAPTISAN">+ Pembaptisan</option>
                     <option value="PENGAKUAN_IMAN">+ Pengakuan Iman</option>
-                    <option value="PINDAH_MASUK">+ Perpindahan Masuk</option>
-                    <option value="PINDAH_KELUAR">- Perpindahan Keluar</option>
+                    <option value="PINDAH_MASUK">+ Pindah Masuk</option>
+                    <option value="PINDAH_KELUAR">- Pindah Keluar</option>
                     <option value="KEMATIAN">- Kematian</option>
                     <option value="MURTAD">- Murtad</option>
                     <option value="HILANG">- Hilang</option>
                 </select>
-                <input type="text" name="movementDate" class="form-control" placeholder="Dari Gereja / Tarikh">
-                <input type="text" name="churchNote" class="form-control" placeholder="Ke Gereja / Catatan">
-                <button type="submit" class="btn-primary">+ Tambah Rekod</button>
+                <input type="text" name="movementDate" class="m3-input" placeholder="Dari Gereja / Tarikh">
+                <input type="text" name="churchNote" class="m3-input" placeholder="Ke Gereja / Catatan">
+                <button type="submit" class="m3-btn-filled" style="height:34px;">+ Tambah Rekod</button>
             </form>
 
-            <div class="table-scroll-wrap">
-                <table class="mov-table">
+            <div style="overflow-x:auto;">
+                <table>
                     <thead>
                     <tr>
-                        <th style="text-align:left; min-width:190px;">Nama Penuh Anggota</th>
-                        <th>Pembaptisan</th>
-                        <th>Pengakuan Iman</th>
-                        <th>Perpindahan Masuk</th>
+                        <th style="text-align:left;">Nama Anggota</th>
+                        <th>Baptisan</th>
+                        <th>Pengakuan</th>
+                        <th>Pindah Masuk</th>
                         <th>Dari Gereja</th>
                         <th>Ke Gereja</th>
-                        <th>Perpindahan Keluar</th>
+                        <th>Pindah Keluar</th>
                         <th>Kematian</th>
                         <th>Murtad</th>
                         <th>Hilang</th>
-                        <th class="no-print" th:if="${canEdit}">Padam</th>
+                        <th th:if="${canEdit}" class="no-print">Padam</th>
                     </tr>
                     </thead>
-                    <tbody style="text-align:center;">
-                    <tr th:each="mv : ${movements}">
-                        <td style="text-align:left; font-weight:700;" th:text="${mv.fullName}">Nama</td>
-                        <td><span th:if="${mv.movementType == 'BAPTISAN'}" class="check-tick">✓</span></td>
-                        <td><span th:if="${mv.movementType == 'PENGAKUAN_IMAN'}" class="check-tick">✓</span></td>
-                        <td><span th:if="${mv.movementType == 'PINDAH_MASUK'}" class="check-tick">✓</span></td>
-                        <td th:text="${mv.movementDate != null and !mv.movementDate.isBlank() ? mv.movementDate : '-'}">-</td>
-                        <td th:text="${mv.churchNote != null and !mv.churchNote.isBlank() ? mv.churchNote : '-'}">-</td>
-                        <td><span th:if="${mv.movementType == 'PINDAH_KELUAR'}" class="check-tick" style="background:#FEE2E2; color:#B91C1C;">✓</span></td>
-                        <td><span th:if="${mv.movementType == 'KEMATIAN'}" class="check-tick" style="background:#FEE2E2; color:#B91C1C;">✓</span></td>
-                        <td><span th:if="${mv.movementType == 'MURTAD'}" class="check-tick" style="background:#FEE2E2; color:#B91C1C;">✓</span></td>
-                        <td><span th:if="${mv.movementType == 'HILANG'}" class="check-tick" style="background:#FEE2E2; color:#B91C1C;">✓</span></td>
-                        <td class="no-print" th:if="${canEdit}">
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(movements)}">
+                        <td colspan="11" style="text-align:center;padding:14px;color:#49454F;">Tiada rekod pergerakan anggota.</td>
+                    </tr>
+                    <tr th:each="mv : ${movements}" style="text-align:center;">
+                        <td style="text-align:left;font-weight:700;" th:text="${mv.fullName}">Nama</td>
+                        <td th:text="${mv.movementType == 'BAPTISAN' ? '✓' : ''}"></td>
+                        <td th:text="${mv.movementType == 'PENGAKUAN_IMAN' ? '✓' : ''}"></td>
+                        <td th:text="${mv.movementType == 'PINDAH_MASUK' ? '✓' : ''}"></td>
+                        <td th:text="${mv.movementDate != null and !mv.movementDate.isBlank() ? mv.movementDate : '-'}"></td>
+                        <td th:text="${mv.churchNote != null and !mv.churchNote.isBlank() ? mv.churchNote : '-'}"></td>
+                        <td th:text="${mv.movementType == 'PINDAH_KELUAR' ? '✓' : ''}"></td>
+                        <td th:text="${mv.movementType == 'KEMATIAN' ? '✓' : ''}"></td>
+                        <td th:text="${mv.movementType == 'MURTAD' ? '✓' : ''}"></td>
+                        <td th:text="${mv.movementType == 'HILANG' ? '✓' : ''}"></td>
+                        <td th:if="${canEdit}" class="no-print">
                             <form th:action="@{/laporan-setiausaha/delete-movement}" method="post">
-                                <input type="hidden" name="movementId" th:value="${mv.id}">
+                                <input type="hidden" name="id" th:value="${mv.id}">
                                 <input type="hidden" name="quarter" th:value="${quarter}">
-                                <button type="submit" class="btn-danger" style="padding:4px 10px; font-size:11.5px;">Padam</button>
+                                <button type="submit" class="m3-btn-err" style="height:26px;padding:0 9px;">Padam</button>
                             </form>
                         </td>
-                    </tr>
-                    <tr th:if="${#lists.isEmpty(movements)}">
-                        <td colspan="11" style="text-align:center; padding:18px; color:#64748B;">Tiada rekod pergerakan anggota bagi suku-tahun ini.</td>
                     </tr>
                     </tbody>
                 </table>
             </div>
 
-            <!-- Interactive Digital Signature Form (Draw with Finger / Mouse) -->
             <form id="sigForm" th:action="@{/laporan-setiausaha/save-signatures}" method="post">
                 <input type="hidden" name="quarter" th:value="${quarter}">
-                <input type="hidden" id="secSigInput" name="secretarySignature">
-                <input type="hidden" id="pastorSigInput" name="pastorSignature">
+                <input type="hidden" id="secInp" name="secretarySignature">
+                <input type="hidden" id="pasInp" name="pastorSignature">
 
-                <div class="sig-grid-2">
-                    <!-- Box 1: Setiausaha Gereja -->
+                <div class="sig-grid">
                     <div class="sig-box">
-                        <div style="display:flex; justify-content:space-between; align-items:center;">
-                            <div>
-                                <div style="font-size:11px; font-weight:800; color:#64748B; text-transform:uppercase;">Disediakan Oleh (Setiausaha Gereja):</div>
-                                <div style="font-size:14.5px; font-weight:800; color:#0F172A; margin-top:2px;">Elder Caley Dawai</div>
-                            </div>
-                            <button th:if="${canEdit}" type="button" onclick="clearPad('secPad')" class="btn-danger no-print" style="padding:5px 12px; font-size:11px;">Padam</button>
+                        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+                            <strong>Setiausaha: Elder Caley Dawai</strong>
+                            <button th:if="${canEdit}" type="button" class="m3-btn-err no-print" style="height:26px;padding:0 10px;" onclick="clrPad('secPad','secImg')">Padam</button>
                         </div>
-
-                        <div class="sig-canvas-wrap">
-                            <img th:if="${currentMeta.secretarySignature != null and !currentMeta.secretarySignature.isBlank()}"
-                                 th:src="${currentMeta.secretarySignature}"
-                                 id="secSavedImg"
-                                 class="sig-saved-img"
-                                 alt="Tandatangan Setiausaha">
-                            <canvas th:if="${canEdit}" id="secPad" class="sig-canvas"
-                                    th:style="${currentMeta.secretarySignature != null and !currentMeta.secretarySignature.isBlank()} ? 'display:none;' : ''"></canvas>
-                        </div>
-                        <div style="margin-top:6px;">
-                            <span style="font-size:11px; color:#64748B;">Tandatangan Setiausaha Gereja (Lakar dengan jari/tetikus)</span>
+                        <div class="sig-wrap">
+                            <img th:if="${currentMeta.secretarySignature != null and !currentMeta.secretarySignature.isBlank()}" id="secImg" th:src="${currentMeta.secretarySignature}" style="max-height:105px;display:block;margin:4px auto;">
+                            <canvas th:if="${canEdit}" id="secPad" class="sig-cv" th:style="${currentMeta.secretarySignature != null and !currentMeta.secretarySignature.isBlank()} ? 'display:none;' : ''"></canvas>
                         </div>
                     </div>
 
-                    <!-- Box 2: Pastor Daerah -->
                     <div class="sig-box">
-                        <div style="display:flex; justify-content:space-between; align-items:center;">
-                            <div>
-                                <div style="font-size:11px; font-weight:800; color:#64748B; text-transform:uppercase;">UNTUK KEGUNAAN PEJABAT</div>
-                                <div style="font-size:14.5px; font-weight:800; color:#0F172A; margin-top:2px;">Pastor Jeffianus</div>
-                            </div>
-                            <button th:if="${canEdit}" type="button" onclick="clearPad('pastorPad')" class="btn-danger no-print" style="padding:5px 12px; font-size:11px;">Padam</button>
+                        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+                            <strong>Pastor Daerah: Pastor Jeffianus</strong>
+                            <button th:if="${canEdit}" type="button" class="m3-btn-err no-print" style="height:26px;padding:0 10px;" onclick="clrPad('pasPad','pasImg')">Padam</button>
                         </div>
-
-                        <div class="sig-canvas-wrap">
-                            <img th:if="${currentMeta.pastorSignature != null and !currentMeta.pastorSignature.isBlank()}"
-                                 th:src="${currentMeta.pastorSignature}"
-                                 id="pastorSavedImg"
-                                 class="sig-saved-img"
-                                 alt="Tandatangan Pastor">
-                            <canvas th:if="${canEdit}" id="pastorPad" class="sig-canvas"
-                                    th:style="${currentMeta.pastorSignature != null and !currentMeta.pastorSignature.isBlank()} ? 'display:none;' : ''"></canvas>
-                        </div>
-                        <div style="margin-top:6px;">
-                            <span style="font-size:11px; color:#64748B;">Tandatangan Pastor Daerah (Lakar dengan jari/tetikus)</span>
+                        <div class="sig-wrap">
+                            <img th:if="${currentMeta.pastorSignature != null and !currentMeta.pastorSignature.isBlank()}" id="pasImg" th:src="${currentMeta.pastorSignature}" style="max-height:105px;display:block;margin:4px auto;">
+                            <canvas th:if="${canEdit}" id="pasPad" class="sig-cv" th:style="${currentMeta.pastorSignature != null and !currentMeta.pastorSignature.isBlank()} ? 'display:none;' : ''"></canvas>
                         </div>
                     </div>
                 </div>
 
-                <!-- Save & Reset Bar -->
-                <div th:if="${canEdit}" class="no-print" style="margin-top:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-                    <button type="button" class="btn-danger" onclick="if(confirm('Reset semua pergerakan anggota & tandatangan bagi Suku-Tahun ini?')) document.getElementById('resetSecForm').submit();">
-                        Reset Suku-Tahun Ini
-                    </button>
-                    <button type="button" onclick="submitSignatures()" class="btn-save">Simpan Tandatangan</button>
+                <div th:if="${canEdit}" class="no-print" style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;">
+                    <button type="button" class="m3-btn-err" onclick="if(confirm('Reset Suku-Tahun ini?')) document.getElementById('resetSecForm').submit()">Reset Suku-Tahun Ini</button>
+                    <button type="button" class="m3-btn-filled" onclick="subSigs()">Simpan Tandatangan</button>
                 </div>
             </form>
-
-            <!-- Hidden Reset Form -->
             <form id="resetSecForm" th:action="@{/laporan-setiausaha/reset}" method="post" style="display:none;">
                 <input type="hidden" name="quarter" th:value="${quarter}">
             </form>
-
-            <div class="arahan-box">
-                Arahan: Setiausaha Gereja harus melengkapkan borang-borang ini setiap suku-tahun dan menyerahkan salinan putih kepada Pastor Daerah. Pastikan salinan berwarna merah difailkan untuk rekod gereja. (Sel berwarna kuning lembut boleh diisi secara manual; jumlah dan purata akan dikira secara automatik).
-            </div>
         </div>
     </div>
 </div>
-
-<footer class="official-footer">
-    © 2027 Gereja Seventh-Day Adventist PKT 5, Rancangan Sg. Manila, Sandakan • Portal Kehadiran 27
-</footer>
+<footer class="official-footer">© 2027 Gereja Seventh-Day Adventist PKT 5, Rancangan Sg. Manila, Sandakan • Portal Kehadiran 27</footer>
 
 <script>
     const pads = {};
-
-    function initSignaturePad(canvasId) {
-        const canvas = document.getElementById(canvasId);
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
-
-        function resizeCanvas() {
-            const rect = canvas.getBoundingClientRect();
-            if (rect.width > 0) {
-                canvas.width = rect.width;
-                canvas.height = rect.height;
-                ctx.lineWidth = 2.4;
-                ctx.lineCap = 'round';
-                ctx.strokeStyle = '#0F172A';
-            }
-        }
-        resizeCanvas();
-        window.addEventListener('resize', resizeCanvas);
-
-        let drawing = false;
-        let hasDrawn = false;
-
-        function getPos(e) {
-            const rect = canvas.getBoundingClientRect();
-            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-            return { x: clientX - rect.left, y: clientY - rect.top };
-        }
-
-        function startDraw(e) {
-            drawing = true;
-            hasDrawn = true;
-            const pos = getPos(e);
-            ctx.beginPath();
-            ctx.moveTo(pos.x, pos.y);
-        }
-
-        function moveDraw(e) {
-            if (!drawing) return;
-            e.preventDefault();
-            const pos = getPos(e);
-            ctx.lineTo(pos.x, pos.y);
-            ctx.stroke();
-        }
-
-        function endDraw() {
-            drawing = false;
-        }
-
-        canvas.addEventListener('mousedown', startDraw);
-        canvas.addEventListener('mousemove', moveDraw);
-        window.addEventListener('mouseup', endDraw);
-
-        canvas.addEventListener('touchstart', startDraw, { passive: false });
-        canvas.addEventListener('touchmove', moveDraw, { passive: false });
-        canvas.addEventListener('touchend', endDraw);
-
-        pads[canvasId] = { canvas, ctx, isDirty: () => hasDrawn, resetDirty: () => { hasDrawn = false; } };
+    function initPad(id) {
+        const c = document.getElementById(id); if (!c) return;
+        const ctx = c.getContext('2d');
+        function rs() { const r = c.getBoundingClientRect(); if (r.width > 0) { c.width = r.width; c.height = r.height; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.strokeStyle = '#1D1B20'; } }
+        rs(); window.addEventListener('resize', rs);
+        let dr = false, dirty = false;
+        const pos = e => { const r = c.getBoundingClientRect(), t = e.touches ? e.touches[0] : e; return { x: t.clientX - r.left, y: t.clientY - r.top }; };
+        c.addEventListener('mousedown', e => { dr = true; dirty = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+        c.addEventListener('mousemove', e => { if (!dr) return; const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
+        window.addEventListener('mouseup', () => dr = false);
+        c.addEventListener('touchstart', e => { e.preventDefault(); dr = true; dirty = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }, { passive: false });
+        c.addEventListener('touchmove', e => { e.preventDefault(); if (!dr) return; const p = pos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }, { passive: false });
+        c.addEventListener('touchend', () => dr = false);
+        pads[id] = { c, ctx, dirty: () => dirty, rst: () => { dirty = false; } };
     }
-
-    function clearPad(canvasId) {
-        const savedImg = document.getElementById(canvasId === 'secPad' ? 'secSavedImg' : 'pastorSavedImg');
-        if (savedImg) savedImg.style.display = 'none';
-
-        const canvas = document.getElementById(canvasId);
-        if (canvas) {
-            canvas.style.display = 'block';
-            if (!pads[canvasId]) initSignaturePad(canvasId);
-            const pad = pads[canvasId];
-            pad.canvas.width = pad.canvas.getBoundingClientRect().width;
-            pad.canvas.height = pad.canvas.getBoundingClientRect().height;
-            pad.ctx.lineWidth = 2.4;
-            pad.ctx.lineCap = 'round';
-            pad.ctx.strokeStyle = '#0F172A';
-            pad.resetDirty();
-        }
+    function clrPad(cid, iid) {
+        const im = document.getElementById(iid); if (im) im.style.display = 'none';
+        const c = document.getElementById(cid);
+        if (c) { c.style.display = 'block'; if (!pads[cid]) initPad(cid); const p = pads[cid]; p.c.width = p.c.getBoundingClientRect().width; p.c.height = p.c.getBoundingClientRect().height; p.ctx.lineWidth = 2.2; p.ctx.lineCap = 'round'; p.rst(); }
     }
-
-    function submitSignatures() {
-        if (pads['secPad'] && pads['secPad'].isDirty()) {
-            document.getElementById('secSigInput').value = pads['secPad'].canvas.toDataURL('image/png');
-        }
-        if (pads['pastorPad'] && pads['pastorPad'].isDirty()) {
-            document.getElementById('pastorSigInput').value = pads['pastorPad'].canvas.toDataURL('image/png');
-        }
+    function subSigs() {
+        if (pads.secPad && pads.secPad.dirty()) document.getElementById('secInp').value = pads.secPad.c.toDataURL();
+        if (pads.pasPad && pads.pasPad.dirty()) document.getElementById('pasInp').value = pads.pasPad.c.toDataURL();
         document.getElementById('sigForm').submit();
     }
-
-    document.addEventListener('DOMContentLoaded', () => {
-        initSignaturePad('secPad');
-        initSignaturePad('pastorPad');
-    });
+    document.addEventListener('DOMContentLoaded', () => { initPad('secPad'); initPad('pasPad'); });
 </script>
 </body>
 </html>
