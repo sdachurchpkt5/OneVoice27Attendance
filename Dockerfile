@@ -1,6 +1,6 @@
 FROM maven:3.9.9-eclipse-temurin-21 AS build
 WORKDIR /app
-RUN mkdir -p /root/.m2 && echo '<settings><mirrors><mirror><id>google-maven-central</id><name>GCS Maven Central mirror</name><url>https://googleapis.com</url><mirrorOf>central</mirrorOf></mirror></mirrors></settings>' > /root/.m2/settings.xml
+RUN mkdir -p /root/.m2 && printf '<settings><mirrors><mirror><id>gcs</id><url>https://%s/%s</url><mirrorOf>central</mirrorOf></mirror></mirrors></settings>' "googleapis.com" "maven2" > /root/.m2/settings.xml
 COPY pom.xml .
 RUN mvn dependency:go-offline -B
 COPY src ./src
