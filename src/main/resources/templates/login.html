@@ -17,7 +17,14 @@
             --m3-error-container: #F9DEDC;
         }
         * { box-sizing:border-box; margin:0; padding:0; font-family:'Google Sans','Segoe UI',system-ui,-apple-system,sans-serif; }
-        body { background:#141218; color:#1D1B20; min-height:100vh; display:flex; flex-direction:column; }
+        body {
+            background: linear-gradient(rgba(13,9,24,0.45),rgba(13,9,24,0.68)), url('/images/bg-portal.png') no-repeat center center fixed;
+            background-size: cover;
+            color: #1D1B20;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
         .mission-masthead { background:#1D1B20; color:#CAC4D0; font-size:10.5px; font-weight:600; padding:6px 20px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; border-bottom:1px solid #322F35; }
         .login-wrap { flex:1; display:flex; align-items:center; justify-content:center; padding:20px 16px; }
         .m3-login-card { background:var(--m3-surface-container); border-radius:28px; padding:28px 24px; width:100%; max-width:400px; border:1px solid var(--m3-outline-variant); }
@@ -44,14 +51,7 @@
     <div class="m3-login-card">
         <div style="text-align:center;margin-bottom:18px;">
             <div class="logo-badge">
-                <svg viewBox="0 0 100 100" width="42" height="42">
-                    <circle cx="50" cy="50" r="48" fill="#003366"/>
-                    <path d="M18 72 C32 67, 45 71, 50 76 C55 71, 68 67, 82 72 L79 80 C67 75, 55 79, 50 84 C45 79, 33 75, 21 80 Z" fill="#FFFFFF"/>
-                    <path d="M50 15 C59 27, 62 39, 53 50 C48 56, 44 61, 47 68 C40 62, 37 52, 43 41 C48 32, 52 24, 50 15 Z" fill="#FFFFFF"/>
-                    <path d="M62 31 C69 40, 71 50, 63 59 C59 64, 55 68, 57 73 C51 68, 49 60, 54 51 C58 43, 62 37, 62 31 Z" fill="#FFFFFF"/>
-                    <rect x="48" y="46" width="4" height="28" fill="#003366"/>
-                    <rect x="38" y="55" width="24" height="4" fill="#003366"/>
-                </svg>
+                <img src="/images/sda-logo.png" alt="Logo SDA" style="width:48px;height:48px;object-fit:contain;border-radius:50%;">
             </div>
             <span class="kicker-chip">PORTAL KEHADIRAN 27 • TAHUN 2027</span>
             <h1>GEREJA SEVENTH-DAY ADVENTIST PKT 5</h1>

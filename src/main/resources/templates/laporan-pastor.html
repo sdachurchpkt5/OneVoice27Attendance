@@ -32,7 +32,7 @@
         .btn-nav { display:inline-flex; align-items:center; gap:5px; padding:6px 13px; border-radius:999px; background:#2B2930; color:#E6E0E9; font-size:11.5px; font-weight:600; text-decoration:none; border:1px solid #49454F; cursor:pointer; }
         .btn-nav:hover, .btn-nav.active { background:var(--m3-primary-container); color:var(--m3-on-primary-container); border-color:transparent; }
 
-        .m3-wrap { max-width:1040px; margin:14px auto; padding:0 14px; }
+        .m3-wrap { max-width:1320px; margin:16px auto; padding:0 22px; }
         .m3-header-card { background:var(--m3-surface-container); border-radius:20px; padding:12px 18px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border:1px solid var(--m3-outline-variant); }
         .m3-title { font-size:15.5px; font-weight:800; color:#1D1B20; }
         .m3-sub { font-size:11.5px; font-weight:600; color:#49454F; margin-top:1px; }
@@ -164,23 +164,23 @@
             </form>
 
             <form th:action="@{/laporan-pastor/save}" method="post">
-                <input type="hidden" name="quarter" th:value="${quarter}">
+                <input type="hidden" name="quarter" th:value="${quarter}" />
                 <div class="m3-grid-4">
                     <div>
                         <label class="m3-label">Sabat Ke-2: Anggota</label>
-                        <input type="number" name="anggotaSab2" class="m3-input" th:value="${qSab2.anggotaCount}" min="0" th:disabled="${!canEdit}">
+                        <input type="number" name="anggotaSab2" class="m3-input" th:value="${qSab2.anggotaCount}" min="0" th:disabled="${!canEdit}" />
                     </div>
                     <div>
                         <label class="m3-label">Sabat Ke-2: Tetamu</label>
-                        <input type="number" name="tetamuSab2" class="m3-input" th:value="${qSab2.tetamuCount}" min="0" th:disabled="${!canEdit}">
+                        <input type="number" name="tetamuSab2" class="m3-input" th:value="${qSab2.tetamuCount}" min="0" th:disabled="${!canEdit}" />
                     </div>
                     <div>
                         <label class="m3-label">Sabat Ke-7: Anggota</label>
-                        <input type="number" name="anggotaSab7" class="m3-input" th:value="${qSab7.anggotaCount}" min="0" th:disabled="${!canEdit}">
+                        <input type="number" name="anggotaSab7" class="m3-input" th:value="${qSab7.anggotaCount}" min="0" th:disabled="${!canEdit}" />
                     </div>
                     <div>
                         <label class="m3-label">Sabat Ke-7: Tetamu</label>
-                        <input type="number" name="tetamuSab7" class="m3-input" th:value="${qSab7.tetamuCount}" min="0" th:disabled="${!canEdit}">
+                        <input type="number" name="tetamuSab7" class="m3-input" th:value="${qSab7.tetamuCount}" min="0" th:disabled="${!canEdit}" />
                     </div>
                 </div>
                 <div style="margin-bottom:12px;">
@@ -193,7 +193,7 @@
                 </div>
             </form>
             <form id="resetPForm" th:action="@{/laporan-pastor/reset}" method="post" style="display:none;">
-                <input type="hidden" name="quarter" th:value="${quarter}">
+                <input type="hidden" name="quarter" th:value="${quarter}" />
             </form>
         </div>
     </div>
