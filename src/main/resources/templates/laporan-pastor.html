@@ -20,7 +20,7 @@
             --m3-error-container: #F9DEDC;
         }
         * { box-sizing:border-box; margin:0; padding:0; font-family:'Google Sans','Segoe UI',system-ui,-apple-system,sans-serif; }
-        body { background:#141218; color:#1D1B20; min-height:100vh; padding-bottom:32px; }
+        body { background:linear-gradient(rgba(13,9,24,0.45),rgba(13,9,24,0.68)),url('/images/bg-portal.png') no-repeat center center fixed; background-size:cover; color:#1D1B20; min-height:100vh; padding-bottom:32px; }
         .mission-masthead { background:#1D1B20; color:#CAC4D0; font-size:10.5px; font-weight:600; padding:6px 20px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; border-bottom:1px solid #322F35; }
         .navbar { background:#211F26; padding:10px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid #36343B; position:sticky; top:0; z-index:100; }
         .brand-box { display:flex; align-items:center; gap:10px; }
@@ -65,14 +65,7 @@
 <nav class="navbar">
     <div class="brand-box">
         <div class="sda-logo-box">
-            <svg viewBox="0 0 100 100" width="34" height="34">
-                <circle cx="50" cy="50" r="48" fill="#003366"/>
-                <path d="M18 72 C32 67, 45 71, 50 76 C55 71, 68 67, 82 72 L79 80 C67 75, 55 79, 50 84 C45 79, 33 75, 21 80 Z" fill="#FFFFFF"/>
-                <path d="M50 15 C59 27, 62 39, 53 50 C48 56, 44 61, 47 68 C40 62, 37 52, 43 41 C48 32, 52 24, 50 15 Z" fill="#FFFFFF"/>
-                <path d="M62 31 C69 40, 71 50, 63 59 C59 64, 55 68, 57 73 C51 68, 49 60, 54 51 C58 43, 62 37, 62 31 Z" fill="#FFFFFF"/>
-                <rect x="48" y="46" width="4" height="28" fill="#003366"/>
-                <rect x="38" y="55" width="24" height="4" fill="#003366"/>
-            </svg>
+            <img src="/images/sda-logo.png" alt="Logo SDA" style="width:34px;height:34px;object-fit:contain;border-radius:50%;">
         </div>
         <div>
             <div class="brand-kicker">MISSION OF SEVENTH-DAY ADVENTISTS SABAH</div>
@@ -131,26 +124,26 @@
                 </tr>
                 </thead>
                 <tbody>
-                <tr th:each="row : ${pastorRows}" style="text-align:center;">
-                    <td style="font-weight:700;" th:text="${row.quarterLabel}">Kuartal 1</td>
-                    <td th:text="${row.sabbathLabel}">Sabat ke-2</td>
-                    <td th:text="${row.dateStr}">09/01/2027</td>
-                    <td th:text="${row.ssAnggota}">0</td>
-                    <td th:text="${row.ssTetamu}">0</td>
+                <tr th:each="row : ${rows}" style="text-align:center;">
+                    <td style="font-weight:700;" th:text="'Kuartal ' + ${row.quarter}">Kuartal 1</td>
+                    <td th:text="'Sabat ke-' + ${row.sabbathNum}">Sabat ke-2</td>
+                    <td th:text="${row.date}">09/01/2027</td>
+                    <td th:text="${row.ssH}">0</td>
+                    <td th:text="${row.ssT}">0</td>
                     <td style="font-weight:800;color:#21005D;" th:text="${row.ssTotal}">0</td>
                     <td th:text="${row.perbAnggota}">0</td>
                     <td th:text="${row.perbTetamu}">0</td>
                     <td style="font-weight:800;color:#0F766E;" th:text="${row.perbTotal}">0</td>
-                    <td style="text-align:left;font-size:11.5px;" th:text="${row.remarks}">-</td>
+                    <td style="text-align:left;font-size:11.5px;" th:text="${row.catatan}">-</td>
                 </tr>
                 <tr style="text-align:center;font-weight:800;background:#EADDFF;">
                     <td colspan="3" style="text-align:right;">JUMLAH KESELURUHAN 2027</td>
-                    <td th:text="${grandSsAnggota}">0</td>
-                    <td th:text="${grandSsTetamu}">0</td>
-                    <td th:text="${grandSsTotal}">0</td>
-                    <td th:text="${grandPerbAnggota}">0</td>
-                    <td th:text="${grandPerbTetamu}">0</td>
-                    <td th:text="${grandPerbTotal}">0</td>
+                    <td th:text="${grandSsH}">0</td>
+                    <td th:text="${grandSsT}">0</td>
+                    <td th:text="${grandSsH + grandSsT}">0</td>
+                    <td th:text="${grandPerbA}">0</td>
+                    <td th:text="${grandPerbT}">0</td>
+                    <td th:text="${grandPerbA + grandPerbT}">0</td>
                     <td></td>
                 </tr>
                 </tbody>
@@ -175,19 +168,19 @@
                 <div class="m3-grid-4">
                     <div>
                         <label class="m3-label">Sabat Ke-2: Anggota</label>
-                        <input type="number" name="perb2Anggota" class="m3-input" th:value="${sab2Record.anggotaCount}" min="0" th:disabled="${!canEdit}">
+                        <input type="number" name="anggotaSab2" class="m3-input" th:value="${qSab2.anggotaCount}" min="0" th:disabled="${!canEdit}">
                     </div>
                     <div>
                         <label class="m3-label">Sabat Ke-2: Tetamu</label>
-                        <input type="number" name="perb2Tetamu" class="m3-input" th:value="${sab2Record.tetamuCount}" min="0" th:disabled="${!canEdit}">
+                        <input type="number" name="tetamuSab2" class="m3-input" th:value="${qSab2.tetamuCount}" min="0" th:disabled="${!canEdit}">
                     </div>
                     <div>
                         <label class="m3-label">Sabat Ke-7: Anggota</label>
-                        <input type="number" name="perb7Anggota" class="m3-input" th:value="${sab7Record.anggotaCount}" min="0" th:disabled="${!canEdit}">
+                        <input type="number" name="anggotaSab7" class="m3-input" th:value="${qSab7.anggotaCount}" min="0" th:disabled="${!canEdit}">
                     </div>
                     <div>
                         <label class="m3-label">Sabat Ke-7: Tetamu</label>
-                        <input type="number" name="perb7Tetamu" class="m3-input" th:value="${sab7Record.tetamuCount}" min="0" th:disabled="${!canEdit}">
+                        <input type="number" name="tetamuSab7" class="m3-input" th:value="${qSab7.tetamuCount}" min="0" th:disabled="${!canEdit}">
                     </div>
                 </div>
                 <div style="margin-bottom:12px;">
