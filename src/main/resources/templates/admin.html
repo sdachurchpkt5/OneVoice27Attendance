@@ -31,7 +31,43 @@
     </style>
 </head>
 <body>
-<div th:replace="~{fragments/navbar :: navbar}"></div>
+<div class="mission-masthead">
+    <span>SABAH MISSION OF SEVENTH-DAY ADVENTISTS • P.O. BOX 7, 89257 TAMPARULI, SABAH</span>
+    <span>JEMAAT: GEREJA SEVENTH-DAY ADVENTIST PKT 5, RANCANGAN SG. MANILA, SANDAKAN</span>
+</div>
+<nav class="navbar">
+    <div class="brand-box">
+        <div class="sda-logo-box">
+            <svg viewBox="0 0 100 100" width="40" height="40">
+                <circle cx="50" cy="50" r="48" fill="#003366"/>
+                <path d="M18 72 C32 67, 45 71, 50 76 C55 71, 68 67, 82 72 L79 80 C67 75, 55 79, 50 84 C45 79, 33 75, 21 80 Z" fill="#FFFFFF"/>
+                <path d="M50 15 C59 27, 62 39, 53 50 C48 56, 44 61, 47 68 C40 62, 37 52, 43 41 C48 32, 52 24, 50 15 Z" fill="#FFFFFF"/>
+                <path d="M62 31 C69 40, 71 50, 63 59 C59 64, 55 68, 57 73 C51 68, 49 60, 54 51 C58 43, 62 37, 62 31 Z" fill="#FFFFFF"/>
+                <rect x="48" y="46" width="4" height="28" fill="#003366"/>
+                <rect x="38" y="55" width="24" height="4" fill="#003366"/>
+            </svg>
+        </div>
+        <div>
+            <div class="brand-kicker">MISSION OF SEVENTH-DAY ADVENTISTS SABAH</div>
+            <div class="brand-title">GEREJA SEVENTH-DAY ADVENTIST PKT 5</div>
+            <div class="brand-sub">Portal Kehadiran 27 • Panel Pentadbir</div>
+        </div>
+    </div>
+    <div class="nav-links">
+        <a th:href="@{/sekolah-sabat}" class="btn-nav">Sekolah Sabat</a>
+        <a th:href="@{/pelayanan-peribadi}" class="btn-nav">Pelayanan Peribadi</a>
+        <a th:href="@{/laporan-pastor}" class="btn-nav">Laporan Pastor</a>
+        <a th:href="@{/laporan-setiausaha}" class="btn-nav">Laporan Setiausaha</a>
+        <a th:href="@{/borang-a}" class="btn-nav">Borang A</a>
+        <a th:href="@{/admin}" class="btn-nav">Panel Admin</a>
+        <a th:href="@{/tukar-kata-laluan}" class="btn-nav">Kata Laluan</a>
+        <a th:href="@{/export-excel}" class="btn-nav" style="background:rgba(13,148,136,0.55);border-color:#5EEAD4;">Muat Turun Excel</a>
+        <button type="button" onclick="window.print()" class="btn-nav">Cetak</button>
+        <form th:action="@{/logout}" method="post" style="display:inline;">
+            <button type="submit" class="btn-nav" style="background:rgba(179,38,30,0.55);border-color:#F2B8B5;">Keluar</button>
+        </form>
+    </div>
+</nav>
 
 <div class="admin-wrap">
     <div th:if="${param.saved}" class="alert-success">Perubahan berjaya disimpan!</div>
@@ -136,16 +172,16 @@
                 </tr>
                 </thead>
                 <tbody id="memberTbody">
-                <tr th:each="m, iter : ${members}" th:data-class="${m.sabbathClass.name}" th:data-name="${#strings.toLowerCase(m.fullName)}">
+                <tr th:each="m, iter : ${members}" th:data-class="${m.sabbathClass != null ? m.sabbathClass.name : ''}">
                     <td class="row-num" style="text-align:center;font-weight:700;" th:text="${iter.count}"></td>
-                    <td style="font-weight:700;" th:text="${m.fullName}"></td>
+                    <td class="m-name" style="font-weight:700;" th:text="${m.fullName}"></td>
                     <td style="text-align:center;" th:text="${m.age != null ? m.age : '-'}"></td>
-                    <td th:text="${m.sabbathClass.name}"></td>
+                    <td th:text="${m.sabbathClass != null ? m.sabbathClass.name : '-'}"></td>
                     <td>
                         <form th:action="@{/admin/move-member}" method="post" style="display:flex;gap:5px;align-items:center;">
                             <input type="hidden" name="memberId" th:value="${m.id}">
                             <select name="targetClassId" class="form-control move-select">
-                                <option th:each="c : ${classes}" th:value="${c.id}" th:text="${c.name}" th:selected="${c.id == m.sabbathClass.id}"></option>
+                                <option th:each="c : ${classes}" th:value="${c.id}" th:text="${c.name}" th:selected="${m.sabbathClass != null and c.id == m.sabbathClass.id}"></option>
                             </select>
                             <button type="submit" class="btn-primary btn-mini">Pindah</button>
                         </form>
@@ -175,8 +211,9 @@
         const q = document.getElementById('memberSearch').value.trim().toLowerCase();
         let count = 0;
         document.querySelectorAll('#memberTbody tr').forEach(tr => {
+            const nameText = (tr.querySelector('.m-name')?.textContent || '').trim().toLowerCase();
             const matchClass = (activeClass === 'ALL' || tr.dataset.class === activeClass);
-            const matchName = (!q || tr.dataset.name.includes(q));
+            const matchName = (!q || nameText.includes(q));
             if (matchClass && matchName) {
                 tr.style.display = '';
                 count++;
