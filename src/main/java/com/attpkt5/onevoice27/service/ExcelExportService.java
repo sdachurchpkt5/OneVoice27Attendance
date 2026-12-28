@@ -297,7 +297,7 @@ public class ExcelExportService {
         double avgAtt = sabs > 0 ? (double) totH / sabs : 0.0;
 
         Row r0 = sh.createRow(0);
-        r0.createCell(0).setCellValue("SEVENTH-DAY ADVENTIST MISSION OF SABAH — BORANG A (REVISED 2026)");
+        r0.createCell(0).setCellValue("SEVENTH-DAY ADVENTIST MISSION OF SABAH — BORANG A (RREVISED 2027)");
         r0.getCell(0).setCellStyle(titleStyle);
         sh.addMergedRegion(new CellRangeAddress(0, 0, 0, 6));
 
