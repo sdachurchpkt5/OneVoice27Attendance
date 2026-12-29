@@ -1,11 +1,10 @@
 document.addEventListener('DOMContentLoaded', function () {
-    // Register Service Worker if not already registered
     if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('/sw.js').catch(() => {});
     }
 
     // =========================================================================
-    // 0. EDGE BACKUP D1 LIVE SYNC STATUS PILL IN TOP MASTHEAD (Desktop & Mobile)
+    // 0. EDGE BACKUP D1 LIVE SYNC STATUS PILL IN TOP MASTHEAD
     // =========================================================================
     const masthead = document.querySelector('.mission-masthead');
     if (masthead && !document.getElementById('edgeBackupStatusPill')) {
@@ -29,17 +28,50 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // =========================================================================
-    // 1. OFFLINE PWA QUEUE ENGINE (Works on Phones, Tablets & Laptops)
+    // 1. LIVE "BELUM DITANDA" (UNMARKED MEMBER) COUNTER ON SEKOLAH SABAT
+    // =========================================================================
+    const statsRow = document.querySelector('.stats-row');
+    const attInputs = document.querySelectorAll('.att-val');
+    if (statsRow && attInputs.length > 0 && !document.getElementById('unmarkedChip')) {
+        const chip = document.createElement('div');
+        chip.id = 'unmarkedChip';
+        chip.className = 'stat-chip';
+        chip.style.cssText = 'background:#FEF3C7;color:#92400E;border-color:#FCD34D;';
+        chip.innerHTML = '<span class="stat-lbl">BELUM DITANDA</span><span class="stat-num" id="sumUnmarked">0</span>';
+        statsRow.appendChild(chip);
+
+        function updateUnmarkedCount() {
+            let unmarked = 0;
+            document.querySelectorAll('.att-val').forEach(inp => {
+                if (inp.value !== 'H' && inp.value !== 'TH') unmarked++;
+            });
+            const numEl = document.getElementById('sumUnmarked');
+            if (numEl) numEl.textContent = unmarked;
+            if (unmarked === 0) {
+                chip.style.background = '#ECFDF5';
+                chip.style.color = '#15803D';
+                chip.style.borderColor = '#A7F3D0';
+            } else {
+                chip.style.background = '#FEF3C7';
+                chip.style.color = '#92400E';
+                chip.style.borderColor = '#FCD34D';
+            }
+        }
+
+        updateUnmarkedCount();
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.att-btn') || e.target.closest('[onclick*="markAllH"]')) {
+                setTimeout(updateUnmarkedCount, 10);
+            }
+        });
+    }
+
+    // =========================================================================
+    // 2. OFFLINE PWA QUEUE + ANTI-DOUBLE-TAP SUBMIT LOCK
     // =========================================================================
     const QUEUE_KEY = 'pkt5_offline_queue_v1';
-
-    function getQueue() {
-        try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch { return []; }
-    }
-    function saveQueue(q) {
-        localStorage.setItem(QUEUE_KEY, JSON.stringify(q));
-        renderOfflineBanner();
-    }
+    const getQueue = () => { try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch { return []; } };
+    const saveQueue = (q) => { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); renderOfflineBanner(); };
 
     const banner = document.createElement('div');
     banner.id = 'm3OfflineBanner';
@@ -52,9 +84,7 @@ document.addEventListener('DOMContentLoaded', function () {
         banner.style.color = color;
         banner.textContent = text;
         banner.style.display = 'block';
-        if (autoHideMs > 0) {
-            setTimeout(() => { renderOfflineBanner(); }, autoHideMs);
-        }
+        if (autoHideMs > 0) setTimeout(renderOfflineBanner, autoHideMs);
     }
 
     function renderOfflineBanner() {
@@ -89,9 +119,7 @@ document.addEventListener('DOMContentLoaded', function () {
             try {
                 const liveCsrf = document.querySelector('input[name="_csrf"]')?.value;
                 const params = new URLSearchParams(item.body);
-                if (liveCsrf && params.has('_csrf')) {
-                    params.set('_csrf', liveCsrf);
-                }
+                if (liveCsrf && params.has('_csrf')) params.set('_csrf', liveCsrf);
 
                 const res = await fetch(item.action, {
                     method: 'POST',
@@ -100,11 +128,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     credentials: 'same-origin'
                 });
 
-                if (res.ok && !res.url.includes('/login')) {
-                    sentCount++;
-                } else {
-                    remaining.push(item);
-                }
+                if (res.ok && !res.url.includes('/login')) sentCount++;
+                else remaining.push(item);
             } catch {
                 remaining.push(item);
             }
@@ -116,11 +141,17 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    document.addEventListener('submit', async function (e) {
+    document.addEventListener('submit', function (e) {
         const form = e.target;
         if (!form || form.method.toUpperCase() !== 'POST') return;
         const action = form.getAttribute('action') || window.location.pathname;
         if (action.includes('/logout') || action.includes('/login') || action.includes('/reset')) return;
+
+        // Anti-double-tap lock
+        if (form.dataset.submitting === '1') {
+            e.preventDefault();
+            return;
+        }
 
         const formData = new FormData(form);
         const serialized = new URLSearchParams(formData).toString();
@@ -130,26 +161,28 @@ document.addEventListener('DOMContentLoaded', function () {
             const q = getQueue();
             const key = action + '|' + (formData.get('classId') || '') + '|' + (formData.get('quarter') || '') + '|' + (formData.get('sabbath') || '');
             const filtered = q.filter(item => item.key !== key);
-            filtered.push({
-                key: key,
-                action: action,
-                body: serialized,
-                savedAt: Date.now()
-            });
+            filtered.push({ key, action, body: serialized, savedAt: Date.now() });
             saveQueue(filtered);
             showToastBanner('#0F766E', '#FFFFFF', '💾 Disimpan di telefon (Offline)! Akan auto-hantar bila internet kembali.', 4000);
+            return;
         }
+
+        // Lock submit buttons while online POST is in flight
+        form.dataset.submitting = '1';
+        form.querySelectorAll('button[type="submit"]').forEach(btn => {
+            btn.disabled = true;
+            btn.style.opacity = '0.7';
+            btn.textContent = '⏳ Menyimpan...';
+        });
     });
 
     window.addEventListener('online', () => { renderOfflineBanner(); flushOfflineQueue(); });
     window.addEventListener('offline', renderOfflineBanner);
     renderOfflineBanner();
-    if (navigator.onLine && getQueue().length > 0) {
-        flushOfflineQueue();
-    }
+    if (navigator.onLine && getQueue().length > 0) flushOfflineQueue();
 
     // =========================================================================
-    // 2. MATERIAL YOU 3 MOBILE/TABLET BOTTOM NAV & SWIPEABLE SABBATH PILLS
+    // 3. MATERIAL YOU 3 MOBILE/TABLET BOTTOM NAV & SWIPEABLE SABBATH PILLS
     // =========================================================================
     const navbar = document.querySelector('.navbar');
     if (!navbar) return;
