@@ -44,7 +44,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         function updateUnmarkedCount() {
             const card = statsContainer.closest('.card') || document;
-            const totalRows = card.querySelectorAll('tbody tr').length;
+            const totalRows = card.querySelectorAll('.att-seg').length;
             const h = parseInt(sumHEl.textContent, 10) || 0;
             const th = parseInt(sumTHEl.textContent, 10) || 0;
             const unmarked = Math.max(0, totalRows - (h + th));
