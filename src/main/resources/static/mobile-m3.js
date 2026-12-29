@@ -1,8 +1,137 @@
 document.addEventListener('DOMContentLoaded', function () {
+    // Register Service Worker if not already registered
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+
+    // =========================================================================
+    // 1. OFFLINE PWA QUEUE ENGINE (Works on Phones, Tablets & Laptops)
+    // =========================================================================
+    const QUEUE_KEY = 'pkt5_offline_queue_v1';
+
+    function getQueue() {
+        try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch { return []; }
+    }
+    function saveQueue(q) {
+        localStorage.setItem(QUEUE_KEY, JSON.stringify(q));
+        renderOfflineBanner();
+    }
+
+    const banner = document.createElement('div');
+    banner.id = 'm3OfflineBanner';
+    banner.className = 'no-print';
+    banner.style.cssText = 'display:none;position:sticky;top:0;z-index:10002;padding:9px 14px;font-size:12px;font-weight:800;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,0.2);';
+    document.body.insertBefore(banner, document.body.firstChild);
+
+    function showToastBanner(bg, color, text, autoHideMs = 0) {
+        banner.style.background = bg;
+        banner.style.color = color;
+        banner.textContent = text;
+        banner.style.display = 'block';
+        if (autoHideMs > 0) {
+            setTimeout(() => { renderOfflineBanner(); }, autoHideMs);
+        }
+    }
+
+    function renderOfflineBanner() {
+        const q = getQueue();
+        if (!navigator.onLine) {
+            banner.style.background = '#B3261E';
+            banner.style.color = '#FFFFFF';
+            banner.textContent = q.length > 0
+                ? `📴 TIADA INTERNET — ${q.length} rekod disimpan di telefon (Auto-hantar bila talian kembali)`
+                : '📴 TIADA INTERNET — Mod Luar Talian Aktif (Rekod akan disimpan di telefon dahulu)';
+            banner.style.display = 'block';
+        } else if (q.length > 0) {
+            banner.style.background = '#FEF3C7';
+            banner.style.color = '#92400E';
+            banner.textContent = `🔄 Talian kembali! Menghantar ${q.length} rekod tertangguh...`;
+            banner.style.display = 'block';
+        } else {
+            banner.style.display = 'none';
+        }
+    }
+
+    async function flushOfflineQueue() {
+        if (!navigator.onLine) return;
+        let q = getQueue();
+        if (q.length === 0) return;
+
+        renderOfflineBanner();
+        const remaining = [];
+        let sentCount = 0;
+
+        for (const item of q) {
+            try {
+                // Fetch fresh CSRF token from current page if available
+                const liveCsrf = document.querySelector('input[name="_csrf"]')?.value;
+                const params = new URLSearchParams(item.body);
+                if (liveCsrf && params.has('_csrf')) {
+                    params.set('_csrf', liveCsrf);
+                }
+
+                const res = await fetch(item.action, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: params.toString(),
+                    credentials: 'same-origin'
+                });
+
+                if (res.ok && !res.url.includes('/login')) {
+                    sentCount++;
+                } else {
+                    remaining.push(item);
+                }
+            } catch {
+                remaining.push(item);
+            }
+        }
+
+        saveQueue(remaining);
+        if (sentCount > 0 && remaining.length === 0) {
+            showToastBanner('#146C2E', '#FFFFFF', `✅ ${sentCount} rekod luar talian berjaya dihantar ke pelayan!`, 4500);
+        }
+    }
+
+    // Intercept attendance / report save forms when offline or network fails
+    document.addEventListener('submit', async function (e) {
+        const form = e.target;
+        if (!form || form.method.toUpperCase() !== 'POST') return;
+        const action = form.getAttribute('action') || window.location.pathname;
+        if (action.includes('/logout') || action.includes('/login') || action.includes('/reset')) return;
+
+        const formData = new FormData(form);
+        const serialized = new URLSearchParams(formData).toString();
+
+        if (!navigator.onLine) {
+            e.preventDefault();
+            const q = getQueue();
+            // Replace existing queued item for the exact same class/quarter/sabbath if edited twice offline
+            const filtered = q.filter(item => item.key !== (action + '|' + (formData.get('classId') || '') + '|' + (formData.get('quarter') || '') + '|' + (formData.get('sabbath') || '')));
+            filtered.push({
+                key: action + '|' + (formData.get('classId') || '') + '|' + (formData.get('quarter') || '') + '|' + (formData.get('sabbath') || ''),
+                action: action,
+                body: serialized,
+                savedAt: Date.now()
+            });
+            saveQueue(filtered);
+            showToastBanner('#0F766E', '#FFFFFF', '💾 Disimpan di telefon (Offline)! Akan auto-hantar bila internet kembali.', 4000);
+        }
+    });
+
+    window.addEventListener('online', () => { renderOfflineBanner(); flushOfflineQueue(); });
+    window.addEventListener('offline', renderOfflineBanner);
+    renderOfflineBanner();
+    if (navigator.onLine && getQueue().length > 0) {
+        flushOfflineQueue();
+    }
+
+    // =========================================================================
+    // 2. MATERIAL YOU 3 MOBILE/TABLET BOTTOM NAV & SWIPEABLE SABBATH PILLS
+    // =========================================================================
     const navbar = document.querySelector('.navbar');
     if (!navbar) return;
 
-    // 0. Inject self-contained M3 CSS so stale browser/PWA cache never breaks icons or layout
     if (!document.getElementById('m3-mobile-runtime-css')) {
         const styleEl = document.createElement('style');
         styleEl.id = 'm3-mobile-runtime-css';
@@ -71,7 +200,7 @@ document.addEventListener('DOMContentLoaded', function () {
         .m3-sheet-link.active { background: #EADDFF; color: #21005D; }
       }
       @media print {
-        .m3-bottom-nav, .m3-more-sheet-backdrop, .m3-more-sheet, .m3-mobile-sabbath-strip { display: none !important; }
+        .m3-bottom-nav, .m3-more-sheet-backdrop, .m3-more-sheet, .m3-mobile-sabbath-strip, #m3OfflineBanner { display: none !important; }
       }
     `;
         document.head.appendChild(styleEl);
@@ -80,7 +209,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const path = window.location.pathname;
     const isActive = (slugs) => slugs.some(s => path.includes(s)) ? 'active' : '';
 
-    // 1. Auto-inject Swipeable Sabbath Pill Strip (S1-S13)
     const sabbathSelect = document.querySelector('select[name="week"], select[name="minggu"], select[name="sabat"], select[name="sabbath"], select#week, select#minggu');
     const container = document.querySelector('.wide-container');
     if (sabbathSelect && container) {
@@ -107,7 +235,6 @@ document.addEventListener('DOMContentLoaded', function () {
         if (activePill) activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     }
 
-    // 2. Harvest exact URLs & CSRF logout form from your desktop .nav-links
     const desktopNav = navbar.querySelector('.nav-links');
     const findLink = (keyword, fallback) => {
         if (!desktopNav) return fallback;
@@ -125,7 +252,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const excelAnchor = desktopNav ? Array.from(desktopNav.querySelectorAll('a')).find(a => a.textContent.toLowerCase().includes('excel') || a.getAttribute('href')?.includes('excel')) : null;
     const logoutForm = desktopNav ? desktopNav.querySelector('form') : null;
 
-    // 3. Inject Material You 3 Bottom Bar + Slide-Up Menu Sheet
     const wrapper = document.createElement('div');
     wrapper.className = 'no-print';
     wrapper.innerHTML = `
