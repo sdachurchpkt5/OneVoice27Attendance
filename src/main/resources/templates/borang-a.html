@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" lang="ms">
+<html xmlns:th="http://thymeleaf.org" lang="ms">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -30,10 +30,11 @@
         .btn-nav { display:inline-flex; align-items:center; gap:5px; padding:6px 13px; border-radius:999px; background:#2B2930; color:#E6E0E9; font-size:11.5px; font-weight:600; text-decoration:none; border:1px solid #49454F; cursor:pointer; }
         .btn-nav:hover, .btn-nav.active { background:var(--m3-primary-container); color:var(--m3-on-primary-container); border-color:transparent; }
 
-        .m3-wrap { max-width:1180px; margin:14px auto; padding:0 14px; }
-        .m3-card { background:var(--m3-surface); border-radius:20px; padding:18px 20px; border:1px solid var(--m3-outline-variant); }
-        .m3-input { height:32px; padding:0 10px; border-radius:10px; border:1px solid var(--m3-outline); background:#FFF; font-size:12.5px; font-weight:600; }
+        .m3-wrap { width:100%; max-width:1320px; margin:14px auto; padding:0 clamp(10px, 2.5vw, 24px); }
+        .m3-card { width:100%; background:var(--m3-surface); border-radius:20px; padding:clamp(12px, 2vw, 20px); border:1px solid var(--m3-outline-variant); }
+        .m3-input { width:100%; min-width:0; height:34px; padding:0 10px; border-radius:10px; border:1px solid var(--m3-outline); background:#FFF; font-size:12.5px; font-weight:600; }
         .m3-input:disabled { background:var(--m3-surface-high); color:#49454F; }
+        .ba-meta-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap:8px 14px; margin-bottom:14px; font-size:12.5px; }
         .ba-inp { width:58px; height:26px; text-align:center; border-radius:8px; border:1px solid var(--m3-outline); font-weight:700; font-size:12px; background:#FFF; }
         .ba-tbl { width:100%; border-collapse:collapse; }
         .ba-tbl th, .ba-tbl td { border:1px solid var(--m3-outline-variant); padding:5px 8px; font-size:12px; }
@@ -100,14 +101,26 @@
 
         <form th:action="@{/borang-a/save}" method="post">
             <input type="hidden" name="quarter" th:value="${quarter}">
-            <div style="display:grid;grid-template-columns:minmax(115px,195px) 10px 1fr;gap:6px 6px;align-items:center;margin-bottom:14px;font-size:12px;">
-            <div style="font-weight:700;">Wilayah &amp; Daerah &amp; Gereja</div><div style="font-weight:800;">:</div><input type="text" class="m3-input" value="Sandakan / Gereja SDA PKT 5 Rancangan Sg. Manila" disabled>
-                <div style="font-weight:700;">Dilaporkan Oleh</div><div style="font-weight:800;">:</div><input type="text" name="borangAReporter" class="m3-input" placeholder="Nama S/U SS&amp;PP Gereja" th:value="${meta.borangAReporter}" th:disabled="${!canEdit}">
-                <div style="font-weight:700;">Kuartal &amp; Tahun</div><div style="font-weight:800;">:</div><input type="text" class="m3-input" th:value="'Kuartal ' + ${quarter} + ' / 2027'" disabled>
-                <div style="font-weight:700;">Tarikh Laporan</div><div style="font-weight:800;">:</div><input type="text" name="borangAReportDate" class="m3-input" placeholder="cth: 27/03/2027" th:value="${meta.borangAReportDate}" th:disabled="${!canEdit}">
+            <div class="ba-meta-grid">
+                <div>
+                    <div style="font-weight:700;margin-bottom:3px;">Wilayah &amp; Daerah &amp; Gereja</div>
+                    <input type="text" class="m3-input" value="Sandakan / Gereja SDA PKT 5 Rancangan Sg. Manila" disabled>
+                </div>
+                <div>
+                    <div style="font-weight:700;margin-bottom:3px;">Dilaporkan Oleh</div>
+                    <input type="text" name="borangAReporter" class="m3-input" placeholder="Nama S/U SS&amp;PP Gereja" th:value="${meta.borangAReporter}" th:disabled="${!canEdit}">
+                </div>
+                <div>
+                    <div style="font-weight:700;margin-bottom:3px;">Kuartal &amp; Tahun</div>
+                    <input type="text" class="m3-input" th:value="'Kuartal ' + ${quarter} + ' / 2027'" disabled>
+                </div>
+                <div>
+                    <div style="font-weight:700;margin-bottom:3px;">Tarikh Laporan</div>
+                    <input type="text" name="borangAReportDate" class="m3-input" placeholder="cth: 27/03/2027" th:value="${meta.borangAReportDate}" th:disabled="${!canEdit}">
+                </div>
             </div>
 
-            <div style="overflow-x:auto;">
+            <div style="overflow-x:auto;width:100%;">
                 <table class="ba-tbl">
                     <thead>
                     <tr>
