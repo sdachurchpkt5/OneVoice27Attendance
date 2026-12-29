@@ -30,23 +30,28 @@ document.addEventListener('DOMContentLoaded', function () {
     // =========================================================================
     // 1. LIVE "BELUM DITANDA" (UNMARKED MEMBER) COUNTER ON SEKOLAH SABAT
     // =========================================================================
-    const statsRow = document.querySelector('.stats-row');
-    const attInputs = document.querySelectorAll('input[name^="att_"]');
-    if (statsRow && attInputs.length > 0 && !document.getElementById('unmarkedChip')) {
+    const sumHEl = document.getElementById('sumH');
+    const sumTHEl = document.getElementById('sumTH');
+    const statsContainer = sumHEl ? sumHEl.closest('div').parentElement : null;
+
+    if (sumHEl && sumTHEl && statsContainer && !document.getElementById('unmarkedChip')) {
         const chip = document.createElement('div');
         chip.id = 'unmarkedChip';
         chip.className = 'stat-chip';
         chip.style.cssText = 'background:#FEF3C7;color:#92400E;border-color:#FCD34D;';
         chip.innerHTML = '<span class="stat-lbl">BELUM DITANDA</span><span class="stat-num" id="sumUnmarked">0</span>';
-        statsRow.appendChild(chip);
+        statsContainer.appendChild(chip);
 
         function updateUnmarkedCount() {
-            let unmarked = 0;
-            document.querySelectorAll('input[name^="att_"]').forEach(inp => {
-                if (inp.value !== 'H' && inp.value !== 'TH') unmarked++;
-            });
+            const card = statsContainer.closest('.card') || document;
+            const totalRows = card.querySelectorAll('tbody tr').length;
+            const h = parseInt(sumHEl.textContent, 10) || 0;
+            const th = parseInt(sumTHEl.textContent, 10) || 0;
+            const unmarked = Math.max(0, totalRows - (h + th));
+
             const numEl = document.getElementById('sumUnmarked');
             if (numEl) numEl.textContent = unmarked;
+
             if (unmarked === 0) {
                 chip.style.background = '#ECFDF5';
                 chip.style.color = '#15803D';
@@ -59,11 +64,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         updateUnmarkedCount();
-        document.addEventListener('click', (e) => {
-            if (e.target.closest('.att-btn') || e.target.closest('button')) {
-                setTimeout(updateUnmarkedCount, 15);
-            }
-        });
+        document.addEventListener('click', () => setTimeout(updateUnmarkedCount, 20));
     }
 
     // =========================================================================
