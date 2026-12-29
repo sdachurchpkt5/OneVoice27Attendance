@@ -10,6 +10,8 @@
     --m3-surface-container-high: #ECE6F0;
     --m3-outline: #79747E;
     --m3-outline-variant: #CAC4D0;
+    --m3-teal: #0F766E;
+    --m3-navbar-dark: #211F26;
     --win11-acrylic: rgba(255, 255, 255, 0.92);
     --win11-shadow: 0 8px 24px rgba(15, 23, 42, 0.14), 0 1px 3px rgba(15, 23, 42, 0.08);
     --win11-radius-lg: 20px;
@@ -269,7 +271,6 @@ tbody tr:hover {
     background: #F3EDF7;
 }
 
-/* Standard Material You Action Buttons (for internal pages) */
 .btn-primary, .btn-save {
     background: linear-gradient(135deg, #6750A4, #4F378B);
     color: #FFFFFF;
@@ -343,8 +344,17 @@ tbody tr:hover {
     display: none;
 }
 
+/* Hidden on Computer / Desktop (>= 1024px) */
+.m3-bottom-nav,
+.m3-more-sheet-backdrop,
+.m3-more-sheet,
+.m3-mobile-sabbath-strip {
+    display: none;
+}
+
 @media print {
-    .no-print, .navbar, .mission-masthead, .official-footer {
+    .no-print, .navbar, .mission-masthead, .official-footer,
+    .m3-bottom-nav, .m3-more-sheet-backdrop, .m3-more-sheet, .m3-mobile-sabbath-strip {
         display: none !important;
     }
     body {
@@ -361,11 +371,17 @@ tbody tr:hover {
     }
 }
 
-/* MOBILE PORTRAIT MODE OPTIMIZATION */
-@media (max-width: 768px) {
+/* ==========================================================================
+   MOBILE & TABLET (< 1024px) — MATERIAL YOU 3 BOTTOM NAV & SWIPEABLE PILLS
+   Computer / Desktop (>= 1024px) stays 100% untouched above.
+   ========================================================================== */
+@media (max-width: 1023.98px) {
     html, body {
         max-width: 100vw;
         overflow-x: hidden;
+    }
+    body {
+        padding-bottom: 88px !important;
     }
     .mission-masthead {
         padding: 6px 12px;
@@ -388,23 +404,12 @@ tbody tr:hover {
     .brand-sub {
         font-size: 11px;
     }
-    .nav-links {
-        width: 100%;
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        padding-bottom: 4px;
-        gap: 6px;
+
+    /* Collapse desktop top links on phones & tablets (replaced by M3 Bottom Bar) */
+    .navbar .nav-links {
+        display: none !important;
     }
-    .nav-links::-webkit-scrollbar {
-        display: none;
-    }
-    .btn-nav {
-        white-space: nowrap;
-        padding: 7px 13px;
-        font-size: 11.5px;
-        flex-shrink: 0;
-    }
+
     .wide-container {
         margin: 12px auto;
         padding: 0 10px;
@@ -430,5 +435,186 @@ tbody tr:hover {
         -webkit-overflow-scrolling: touch;
         border-radius: 14px;
         position: relative;
+    }
+
+    /* Swipeable Sabbath Pill Selector (S1 - S13) */
+    .m3-mobile-sabbath-strip {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: var(--win11-acrylic);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        padding: 10px 12px;
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.65);
+        margin-bottom: 12px;
+        box-shadow: var(--win11-shadow);
+    }
+    .sabbath-strip-label {
+        font-size: 11px;
+        font-weight: 800;
+        color: var(--m3-primary);
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        white-space: nowrap;
+        padding-right: 8px;
+        border-right: 1px solid var(--m3-outline-variant);
+    }
+    .sabbath-pill-scroller {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-behavior: smooth;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding: 2px;
+        width: 100%;
+    }
+    .sabbath-pill-scroller::-webkit-scrollbar {
+        display: none;
+    }
+    .sabbath-pill {
+        scroll-snap-align: center;
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 50px;
+        height: 38px;
+        padding: 0 14px;
+        border-radius: 999px;
+        border: 1.5px solid var(--m3-outline-variant);
+        background: #FFFFFF;
+        color: #49454F;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+    }
+    .sabbath-pill.active {
+        background: var(--m3-primary-container);
+        color: var(--m3-on-primary-container);
+        border-color: var(--m3-primary);
+        box-shadow: 0 2px 8px rgba(103, 80, 164, 0.25);
+    }
+
+    /* Android Material You 3 Fixed Bottom Navigation Bar */
+    .m3-bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 1050;
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        height: 74px;
+        background-color: var(--m3-navbar-dark);
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+        box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.35);
+    }
+    .m3-nav-item {
+        flex: 1;
+        max-width: 110px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        color: #CAC4D0;
+        gap: 4px;
+        padding: 4px 0;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+    }
+    .m3-nav-indicator {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 56px;
+        height: 30px;
+        border-radius: 15px;
+        transition: background-color 0.2s ease;
+    }
+    .m3-nav-indicator svg {
+        width: 20px;
+        height: 20px;
+    }
+    .m3-nav-label {
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+    .m3-nav-item.active {
+        color: #FFFFFF;
+    }
+    .m3-nav-item.active .m3-nav-indicator {
+        background-color: var(--m3-primary-container);
+        color: var(--m3-on-primary-container);
+    }
+    .m3-nav-item.active .m3-nav-label {
+        font-weight: 700;
+        color: #EADDFF;
+    }
+
+    /* Slide-Up Bottom Sheet ("Menu") */
+    .m3-more-sheet-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.55);
+        z-index: 1060;
+        backdrop-filter: blur(2px);
+    }
+    .m3-more-sheet-backdrop.open {
+        display: block;
+    }
+    .m3-more-sheet {
+        display: block;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: -100%;
+        z-index: 1070;
+        background: var(--m3-surface);
+        border-radius: 24px 24px 0 0;
+        padding: 12px 18px calc(24px + env(safe-area-inset-bottom));
+        box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.35);
+        transition: bottom 0.28s cubic-bezier(0.2, 0, 0, 1);
+    }
+    .m3-more-sheet.open {
+        bottom: 0;
+    }
+    .m3-sheet-handle {
+        width: 36px;
+        height: 4px;
+        background: var(--m3-outline-variant);
+        border-radius: 99px;
+        margin: 0 auto 12px;
+    }
+    .m3-sheet-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+    .m3-sheet-link {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: var(--m3-surface-container);
+        color: #1D1B20;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+    }
+    .m3-sheet-link.active {
+        background: var(--m3-primary-container);
+        color: var(--m3-on-primary-container);
     }
 }
