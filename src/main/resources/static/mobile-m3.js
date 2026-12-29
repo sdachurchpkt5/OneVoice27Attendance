@@ -5,6 +5,30 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // =========================================================================
+    // 0. EDGE BACKUP D1 LIVE SYNC STATUS PILL IN TOP MASTHEAD (Desktop & Mobile)
+    // =========================================================================
+    const masthead = document.querySelector('.mission-masthead');
+    if (masthead && !document.getElementById('edgeBackupStatusPill')) {
+        const pill = document.createElement('a');
+        pill.id = 'edgeBackupStatusPill';
+        pill.href = 'https://workers.dev';
+        pill.target = '_blank';
+        pill.rel = 'noopener';
+        pill.style.cssText = 'color:#86EFAC;text-decoration:none;font-weight:800;';
+        pill.textContent = '● EDGE BACKUP D1: AKTIF (AUTO-SYNC 30M) ↗';
+        masthead.appendChild(pill);
+
+        fetch('/api/sync/status')
+            .then(r => r.ok ? r.json() : null)
+            .then(data => {
+                if (data && data.lastSync) {
+                    pill.textContent = '● EDGE BACKUP D1: ' + data.lastSync + ' ↗';
+                }
+            })
+            .catch(() => {});
+    }
+
+    // =========================================================================
     // 1. OFFLINE PWA QUEUE ENGINE (Works on Phones, Tablets & Laptops)
     // =========================================================================
     const QUEUE_KEY = 'pkt5_offline_queue_v1';
@@ -63,7 +87,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
         for (const item of q) {
             try {
-                // Fetch fresh CSRF token from current page if available
                 const liveCsrf = document.querySelector('input[name="_csrf"]')?.value;
                 const params = new URLSearchParams(item.body);
                 if (liveCsrf && params.has('_csrf')) {
@@ -93,7 +116,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // Intercept attendance / report save forms when offline or network fails
     document.addEventListener('submit', async function (e) {
         const form = e.target;
         if (!form || form.method.toUpperCase() !== 'POST') return;
@@ -106,10 +128,10 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!navigator.onLine) {
             e.preventDefault();
             const q = getQueue();
-            // Replace existing queued item for the exact same class/quarter/sabbath if edited twice offline
-            const filtered = q.filter(item => item.key !== (action + '|' + (formData.get('classId') || '') + '|' + (formData.get('quarter') || '') + '|' + (formData.get('sabbath') || '')));
+            const key = action + '|' + (formData.get('classId') || '') + '|' + (formData.get('quarter') || '') + '|' + (formData.get('sabbath') || '');
+            const filtered = q.filter(item => item.key !== key);
             filtered.push({
-                key: action + '|' + (formData.get('classId') || '') + '|' + (formData.get('quarter') || '') + '|' + (formData.get('sabbath') || ''),
+                key: key,
                 action: action,
                 body: serialized,
                 savedAt: Date.now()

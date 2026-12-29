@@ -7,12 +7,17 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 
 @RestController
 @RequestMapping("/api/sync")
 public class SyncRestoreController {
+
+    public static volatile String lastSyncTimestamp = "Aktif (Auto-Sync 30m)";
 
     private final SabbathClassRepository classRepo;
     private final MemberRepository memberRepo;
@@ -21,7 +26,6 @@ public class SyncRestoreController {
     private final PerbaktianRecordRepository perbaktianRepo;
     private final QuarterlyReportMetaRepository metaRepo;
 
-    // Set SYNC_SECRET in Render Environment Variables (defaults to fallback if unset)
     @Value("${sync.secret:PKT5_ONEVOICE27_SYNC_SECRET}")
     private String syncSecret;
 
@@ -39,6 +43,14 @@ public class SyncRestoreController {
         this.metaRepo = metaRepo;
     }
 
+    @GetMapping("/status")
+    public ResponseEntity<?> getSyncStatus() {
+        return ResponseEntity.ok(Map.of(
+                "ok", true,
+                "lastSync", lastSyncTimestamp
+        ));
+    }
+
     @PostMapping("/restore-from-d1")
     public ResponseEntity<?> restoreFromD1(
             @RequestHeader(value = "X-Sync-Secret", required = false) String providedSecret,
@@ -54,7 +66,7 @@ public class SyncRestoreController {
         int perbUpserted = 0;
         int metaUpserted = 0;
 
-        // 1. Restore Attendance Records (Matched by Member Full Name + Class ID, or Member ID)
+        // 1. Restore Attendance Records
         Object attObj = payload.get("attendance");
         if (attObj instanceof List<?> attList) {
             for (Object item : attList) {
@@ -96,7 +108,7 @@ public class SyncRestoreController {
             }
         }
 
-        // 2. Restore Weekly Class Stats (Tetamu, Pelayanan Peribadi, KSN)
+        // 2. Restore Weekly Class Stats
         Object statsObj = payload.get("weekly_stats");
         if (statsObj instanceof List<?> statsList) {
             for (Object item : statsList) {
@@ -138,7 +150,7 @@ public class SyncRestoreController {
             }
         }
 
-        // 3. Restore Perbaktian Records (Laporan Pastor)
+        // 3. Restore Perbaktian Records
         Object perbObj = payload.get("perbaktian");
         if (perbObj instanceof List<?> perbList) {
             for (Object item : perbList) {
@@ -163,7 +175,7 @@ public class SyncRestoreController {
             }
         }
 
-        // 4. Restore Quarterly Report Meta (Borang A & Laporan Setiausaha/Pastor Meta)
+        // 4. Restore Quarterly Report Meta
         Object metaObj = payload.get("quarterly_meta");
         if (metaObj instanceof List<?> metaList) {
             for (Object item : metaList) {
@@ -205,8 +217,13 @@ public class SyncRestoreController {
             }
         }
 
+        // Update Malaysia Time (Asia/Kuching) sync timestamp
+        lastSyncTimestamp = ZonedDateTime.now(ZoneId.of("Asia/Kuching"))
+                .format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")) + " MYT";
+
         return ResponseEntity.ok(Map.of(
                 "ok", true,
+                "lastSync", lastSyncTimestamp,
                 "attendanceUpserted", attUpserted,
                 "statsUpserted", statsUpserted,
                 "perbaktianUpserted", perbUpserted,
