@@ -2,11 +2,86 @@ document.addEventListener('DOMContentLoaded', function () {
     const navbar = document.querySelector('.navbar');
     if (!navbar) return;
 
+    // 0. Inject self-contained M3 CSS so stale browser/PWA cache never breaks icons or layout
+    if (!document.getElementById('m3-mobile-runtime-css')) {
+        const styleEl = document.createElement('style');
+        styleEl.id = 'm3-mobile-runtime-css';
+        styleEl.textContent = `
+      .m3-bottom-nav, .m3-more-sheet-backdrop, .m3-more-sheet, .m3-mobile-sabbath-strip { display: none; }
+      @media (max-width: 1023.98px) {
+        body { padding-bottom: 88px !important; }
+        .navbar .nav-links { display: none !important; }
+        .m3-mobile-sabbath-strip {
+          display: flex !important; align-items: center; gap: 10px;
+          background: rgba(255,255,255,0.94); padding: 10px 12px; border-radius: 16px;
+          border: 1px solid #CAC4D0; margin-bottom: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+        .sabbath-strip-label {
+          font-size: 11px; font-weight: 800; color: #6750A4; text-transform: uppercase;
+          letter-spacing: 0.6px; white-space: nowrap; padding-right: 8px; border-right: 1px solid #CAC4D0;
+        }
+        .sabbath-pill-scroller {
+          display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory;
+          -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 2px; width: 100%;
+        }
+        .sabbath-pill-scroller::-webkit-scrollbar { display: none; }
+        .sabbath-pill {
+          scroll-snap-align: center; flex: 0 0 auto; display: inline-flex; align-items: center;
+          justify-content: center; min-width: 50px; height: 38px; padding: 0 14px; border-radius: 999px;
+          border: 1.5px solid #CAC4D0; background: #FFFFFF; color: #49454F; font-size: 13px; font-weight: 700; cursor: pointer;
+        }
+        .sabbath-pill.active {
+          background: #EADDFF; color: #21005D; border-color: #6750A4; box-shadow: 0 2px 8px rgba(103,80,164,0.25);
+        }
+        .m3-bottom-nav {
+          position: fixed !important; bottom: 0; left: 0; right: 0; z-index: 9999;
+          display: flex !important; justify-content: space-around; align-items: center; height: 74px;
+          background: #211F26; border-top: 1px solid rgba(255,255,255,0.12);
+          padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); box-shadow: 0 -4px 20px rgba(0,0,0,0.35);
+        }
+        .m3-nav-item {
+          flex: 1; max-width: 110px; display: flex; flex-direction: column; align-items: center;
+          justify-content: center; text-decoration: none; color: #CAC4D0; gap: 4px; padding: 4px 0;
+          border: none; background: transparent; cursor: pointer;
+        }
+        .m3-nav-indicator {
+          display: flex; align-items: center; justify-content: center; width: 56px; height: 30px; border-radius: 15px;
+        }
+        .m3-nav-indicator svg { width: 20px !important; height: 20px !important; display: block; }
+        .m3-nav-label { font-size: 11px; font-weight: 600; white-space: nowrap; }
+        .m3-nav-item.active { color: #FFFFFF; }
+        .m3-nav-item.active .m3-nav-indicator { background: #EADDFF; color: #21005D; }
+        .m3-nav-item.active .m3-nav-label { font-weight: 700; color: #EADDFF; }
+        .m3-more-sheet-backdrop {
+          position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 10000; backdrop-filter: blur(2px);
+        }
+        .m3-more-sheet-backdrop.open { display: block !important; }
+        .m3-more-sheet {
+          display: block !important; position: fixed; left: 0; right: 0; bottom: -100%; z-index: 10001;
+          background: #FEF7FF; border-radius: 24px 24px 0 0; padding: 12px 18px calc(24px + env(safe-area-inset-bottom));
+          box-shadow: 0 -8px 30px rgba(0,0,0,0.35); transition: bottom 0.28s cubic-bezier(0.2, 0, 0, 1);
+        }
+        .m3-more-sheet.open { bottom: 0 !important; }
+        .m3-sheet-handle { width: 36px; height: 4px; background: #CAC4D0; border-radius: 99px; margin: 0 auto 12px; }
+        .m3-sheet-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .m3-sheet-link {
+          display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 14px;
+          background: #F3EDF7; color: #1D1B20; text-decoration: none; font-size: 13px; font-weight: 700;
+        }
+        .m3-sheet-link.active { background: #EADDFF; color: #21005D; }
+      }
+      @media print {
+        .m3-bottom-nav, .m3-more-sheet-backdrop, .m3-more-sheet, .m3-mobile-sabbath-strip { display: none !important; }
+      }
+    `;
+        document.head.appendChild(styleEl);
+    }
+
     const path = window.location.pathname;
     const isActive = (slugs) => slugs.some(s => path.includes(s)) ? 'active' : '';
 
     // 1. Auto-inject Swipeable Sabbath Pill Strip (S1-S13)
-    const sabbathSelect = document.querySelector('select[name="week"], select[name="minggu"], select[name="sabat"], select#week, select#minggu');
+    const sabbathSelect = document.querySelector('select[name="week"], select[name="minggu"], select[name="sabat"], select[name="sabbath"], select#week, select#minggu');
     const container = document.querySelector('.wide-container');
     if (sabbathSelect && container) {
         const strip = document.createElement('div');
@@ -32,7 +107,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (activePill) activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     }
 
-    // 2. Read exact URLs & CSRF logout form from your desktop .nav-links
+    // 2. Harvest exact URLs & CSRF logout form from your desktop .nav-links
     const desktopNav = navbar.querySelector('.nav-links');
     const findLink = (keyword, fallback) => {
         if (!desktopNav) return fallback;
@@ -50,29 +125,29 @@ document.addEventListener('DOMContentLoaded', function () {
     const excelAnchor = desktopNav ? Array.from(desktopNav.querySelectorAll('a')).find(a => a.textContent.toLowerCase().includes('excel') || a.getAttribute('href')?.includes('excel')) : null;
     const logoutForm = desktopNav ? desktopNav.querySelector('form') : null;
 
-    // 3. Inject Material You 3 Bottom Bar + Slide-Up Menu Drawer
+    // 3. Inject Material You 3 Bottom Bar + Slide-Up Menu Sheet
     const wrapper = document.createElement('div');
     wrapper.className = 'no-print';
     wrapper.innerHTML = `
     <nav class="m3-bottom-nav" aria-label="Navigasi Mudah Alih">
       <a href="${urlSekSabat}" class="m3-nav-item ${isActive(['sekolah-sabat'])}">
-        <div class="m3-nav-indicator"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/></svg></div>
+        <div class="m3-nav-indicator"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L1 9l4 2.18v6L12 21l7-3.82v-6l2-1.09V17h2V9L12 3zm6.82 6L12 12.72 5.18 9 12 5.28 18.82 9zM17 15.99l-5 2.73-5-2.73v-3.72L12 15l5-2.73v3.72z"/></svg></div>
         <span class="m3-nav-label">Sek. Sabat</span>
       </a>
       <a href="${urlPelayanan}" class="m3-nav-item ${isActive(['pelayanan-peribadi'])}">
-        <div class="m3-nav-indicator"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></div>
+        <div class="m3-nav-indicator"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></div>
         <span class="m3-nav-label">Pelayanan</span>
       </a>
       <a href="${urlBorangA}" class="m3-nav-item ${isActive(['borang-a'])}">
-        <div class="m3-nav-indicator"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg></div>
+        <div class="m3-nav-indicator"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg></div>
         <span class="m3-nav-label">Borang A</span>
       </a>
       <a href="${urlLapSetiausaha}" class="m3-nav-item ${isActive(['laporan-setiausaha', 'laporan-pastor'])}">
-        <div class="m3-nav-indicator"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg></div>
+        <div class="m3-nav-indicator"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg></div>
         <span class="m3-nav-label">Laporan</span>
       </a>
       <button type="button" id="m3MenuTrigger" class="m3-nav-item ${isActive(['admin', 'kata-laluan'])}">
-        <div class="m3-nav-indicator"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z"/></svg></div>
+        <div class="m3-nav-indicator"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z"/></svg></div>
         <span class="m3-nav-label">Menu</span>
       </button>
     </nav>
