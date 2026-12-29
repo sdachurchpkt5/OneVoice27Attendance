@@ -43,14 +43,13 @@ document.addEventListener('DOMContentLoaded', function () {
         statsContainer.appendChild(chip);
 
         function updateUnmarkedCount() {
-            const card = statsContainer.closest('.card') || document;
-            const totalRows = card.querySelectorAll('.att-seg').length;
+            const totalMembers = document.querySelectorAll('.att-seg').length;
             const h = parseInt(sumHEl.textContent, 10) || 0;
             const th = parseInt(sumTHEl.textContent, 10) || 0;
-            const unmarked = Math.max(0, totalRows - (h + th));
+            const unmarked = Math.max(0, totalMembers - (h + th));
 
             const numEl = document.getElementById('sumUnmarked');
-            if (numEl) numEl.textContent = unmarked;
+            if (numEl) numEl.textContent = String(unmarked);
 
             if (unmarked === 0) {
                 chip.style.background = '#ECFDF5';
@@ -109,7 +108,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     async function flushOfflineQueue() {
         if (!navigator.onLine) return;
-        let q = getQueue();
+        const q = getQueue();
         if (q.length === 0) return;
 
         renderOfflineBanner();
@@ -154,7 +153,9 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         const formData = new FormData(form);
-        const serialized = new URLSearchParams(formData).toString();
+        const params = new URLSearchParams();
+        formData.forEach((v, k) => { if (typeof v === 'string') params.append(k, v); });
+        const serialized = params.toString();
 
         if (!navigator.onLine) {
             e.preventDefault();
@@ -175,10 +176,10 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    window.addEventListener('online', () => { renderOfflineBanner(); flushOfflineQueue(); });
+    window.addEventListener('online', () => { renderOfflineBanner(); void flushOfflineQueue(); });
     window.addEventListener('offline', renderOfflineBanner);
     renderOfflineBanner();
-    if (navigator.onLine && getQueue().length > 0) flushOfflineQueue();
+    if (navigator.onLine && getQueue().length > 0) void flushOfflineQueue();
 
     // =========================================================================
     // 3. MATERIAL YOU 3 MOBILE/TABLET BOTTOM NAV & SWIPEABLE SABBATH PILLS
@@ -209,10 +210,12 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         .sabbath-pill-scroller::-webkit-scrollbar { display: none; }
         .sabbath-pill {
-          scroll-snap-align: center; flex: 0 0 auto; display: inline-flex; align-items: center;
-          justify-content: center; min-width: 50px; height: 38px; padding: 0 14px; border-radius: 999px;
-          border: 1.5px solid #CAC4D0; background: #FFFFFF; color: #49454F; font-size: 13px; font-weight: 700; cursor: pointer;
+          scroll-snap-align: center; flex: 0 0 auto; display: inline-flex; flex-direction: column;
+          align-items: center; justify-content: center; min-width: 56px; height: 44px; padding: 4px 12px;
+          border-radius: 14px; border: 1.5px solid #CAC4D0; background: #FFFFFF; color: #49454F;
+          font-size: 12.5px; font-weight: 800; cursor: pointer;
         }
+        .sabbath-pill .s-date { font-size: 9.5px; font-weight: 600; opacity: 0.85; }
         .sabbath-pill.active {
           background: #EADDFF; color: #21005D; border-color: #6750A4; box-shadow: 0 2px 8px rgba(103,80,164,0.25);
         }
@@ -263,26 +266,31 @@ document.addEventListener('DOMContentLoaded', function () {
     const path = window.location.pathname;
     const isActive = (slugs) => slugs.some(s => path.includes(s)) ? 'active' : '';
 
-    const sabbathSelect = document.querySelector('select[name="week"], select[name="minggu"], select[name="sabat"], select[name="sabbath"], select#week, select#minggu');
+    const sabbathSelect = document.querySelector('select[name="sabbath"], select[name="sabbathNum"], select[name="week"], select[name="minggu"], select[name="sabat"], select#sabbath, select#week, select#minggu');
     const container = document.querySelector('.wide-container');
-    if (sabbathSelect && container) {
+    if (sabbathSelect && container && !document.getElementById('m3SabbathScroller')) {
         const strip = document.createElement('div');
         strip.className = 'm3-mobile-sabbath-strip no-print';
         strip.innerHTML = `<span class="sabbath-strip-label">Sabat</span><div class="sabbath-pill-scroller" id="m3SabbathScroller"></div>`;
         const scroller = strip.querySelector('#m3SabbathScroller');
 
-        for (let s = 1; s <= 13; s++) {
+        Array.from(sabbathSelect.options).forEach((opt, idx) => {
+            const sNum = opt.value || String(idx + 1);
+            const dateMatch = opt.textContent.match(/(\d{2}\/\d{2})/);
+            const shortDate = dateMatch ? dateMatch[1] : '';
+
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.className = 'sabbath-pill' + (String(sabbathSelect.value) === String(s) ? ' active' : '');
-            btn.textContent = 'S' + s;
+            btn.className = 'sabbath-pill' + (String(sabbathSelect.value) === String(sNum) ? ' active' : '');
+            btn.innerHTML = `<span>S${sNum}</span>` + (shortDate ? `<span class="s-date">${shortDate}</span>` : '');
+
             btn.addEventListener('click', () => {
-                sabbathSelect.value = String(s);
+                sabbathSelect.value = sNum;
                 sabbathSelect.dispatchEvent(new Event('change', { bubbles: true }));
                 if (sabbathSelect.form) sabbathSelect.form.submit();
             });
             scroller.appendChild(btn);
-        }
+        });
 
         container.insertBefore(strip, container.firstChild);
         const activePill = scroller.querySelector('.sabbath-pill.active');
