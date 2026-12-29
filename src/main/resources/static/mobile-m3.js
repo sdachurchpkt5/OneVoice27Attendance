@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // 1. LIVE "BELUM DITANDA" (UNMARKED MEMBER) COUNTER ON SEKOLAH SABAT
     // =========================================================================
     const statsRow = document.querySelector('.stats-row');
-    const attInputs = document.querySelectorAll('.att-val');
+    const attInputs = document.querySelectorAll('input[name^="att_"]');
     if (statsRow && attInputs.length > 0 && !document.getElementById('unmarkedChip')) {
         const chip = document.createElement('div');
         chip.id = 'unmarkedChip';
@@ -42,7 +42,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         function updateUnmarkedCount() {
             let unmarked = 0;
-            document.querySelectorAll('.att-val').forEach(inp => {
+            document.querySelectorAll('input[name^="att_"]').forEach(inp => {
                 if (inp.value !== 'H' && inp.value !== 'TH') unmarked++;
             });
             const numEl = document.getElementById('sumUnmarked');
@@ -60,8 +60,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
         updateUnmarkedCount();
         document.addEventListener('click', (e) => {
-            if (e.target.closest('.att-btn') || e.target.closest('[onclick*="markAllH"]')) {
-                setTimeout(updateUnmarkedCount, 10);
+            if (e.target.closest('.att-btn') || e.target.closest('button')) {
+                setTimeout(updateUnmarkedCount, 15);
             }
         });
     }
@@ -147,7 +147,6 @@ document.addEventListener('DOMContentLoaded', function () {
         const action = form.getAttribute('action') || window.location.pathname;
         if (action.includes('/logout') || action.includes('/login') || action.includes('/reset')) return;
 
-        // Anti-double-tap lock
         if (form.dataset.submitting === '1') {
             e.preventDefault();
             return;
@@ -167,7 +166,6 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        // Lock submit buttons while online POST is in flight
         form.dataset.submitting = '1';
         form.querySelectorAll('button[type="submit"]').forEach(btn => {
             btn.disabled = true;

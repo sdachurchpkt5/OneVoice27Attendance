@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pkt5-portal27-v3';
+const CACHE_NAME = 'pkt5-portal27-v4';
 const STATIC_ASSETS = [
     '/style.css',
     '/mobile-m3.js',
@@ -31,7 +31,6 @@ self.addEventListener('fetch', (event) => {
     if (url.origin !== self.location.origin) return;
     if (url.pathname.includes('/logout') || url.pathname.includes('/export')) return;
 
-    // Network-First: Always get live DB data when online; serve cached page if offline
     event.respondWith(
         fetch(req)
             .then((res) => {
