@@ -385,3 +385,40 @@ document.addEventListener('DOMContentLoaded', function () {
         window.print();
     });
 });
+// ============================================================================
+// UNIFIED OFFICIAL SDA LOGO + SWIPEABLE SABBATH STRIP (ALL TEMPLATES)
+// ============================================================================
+(function initUnifiedBrandAndSabbath() {
+    function applyUnifiedLogo() {
+        document.querySelectorAll('svg').forEach((svg) => {
+            const rect = svg.getBoundingClientRect();
+            // Target only the top navbar emblem (within top 180px, not inside buttons)
+            if (rect.top >= 0 && rect.top < 180 && !svg.closest('button')) {
+                const box = svg.parentElement;
+                if (box) {
+                    box.classList.add('brand-logo-box');
+                    box.innerHTML =
+                        '<img src="/images/sda-logo.png" alt="Logo Seventh-day Adventist" ' +
+                        'style="width:36px;height:36px;border-radius:50%;object-fit:cover;display:block;">';
+                }
+            }
+        });
+    }
+
+    function centerActiveSabbathPill() {
+        const activePill = document.querySelector('.s-pill.active, .sabat-pill.active');
+        if (activePill) {
+            activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => {
+            applyUnifiedLogo();
+            centerActiveSabbathPill();
+        });
+    } else {
+        applyUnifiedLogo();
+        centerActiveSabbathPill();
+    }
+})();

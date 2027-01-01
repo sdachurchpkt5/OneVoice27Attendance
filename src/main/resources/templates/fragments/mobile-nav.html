@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://thymeleaf.org">
+<body>
+
+<!-- UNIFIED NAVBAR BRAND HEADER -->
+<div th:fragment="brandHeader(subtitle)" class="brand-lockup">
+    <div class="brand-logo-box">
+        <img th:src="@{/images/sda-logo.png}" alt="Logo Seventh-day Adventist" />
+    </div>
+    <div class="brand-text">
+        <div class="brand-mission">MISSION OF SEVENTH-DAY ADVENTISTS SABAH</div>
+        <div class="brand-church">GEREJA SEVENTH-DAY ADVENTIST PKT 5</div>
+        <div class="brand-sub" th:text="${subtitle}">Portal Kehadiran 27 • Material 3</div>
+    </div>
+</div>
+
+</body>
+</html>

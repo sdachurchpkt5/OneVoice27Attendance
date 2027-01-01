@@ -618,3 +618,150 @@ tbody tr:hover {
         color: var(--m3-on-primary-container);
     }
 }
+/* Unified Official SDA Brand Header */
+.brand-lockup {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.brand-logo-box {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    border-radius: 12px;
+    background-color: #EADDFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.brand-logo-box img {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+}
+
+.brand-mission {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #D0BCFF;
+    line-height: 1.2;
+}
+
+.brand-church {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #FFFFFF;
+    line-height: 1.2;
+}
+
+.brand-sub {
+    font-size: 0.72rem;
+    color: #CAC4D0;
+    line-height: 1.2;
+}
+/* ============================================================================
+   UNIFIED OFFICIAL SDA LOGO + MOBILE M3 BOTTOM NAV + SABBATH PILLS
+   ============================================================================ */
+.brand-logo-box {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    border-radius: 12px !important;
+    background-color: #EADDFF !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 4px !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25) !important;
+    overflow: hidden !important;
+}
+
+.brand-logo-box img {
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 50% !important;
+    object-fit: cover !important;
+    display: block !important;
+}
+
+/* Swipeable Sabbath Pill Selector (S1 - S13) */
+.sabbath-strip-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 900;
+    background: rgba(254, 247, 255, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid #CAC4D0;
+    padding: 8px 0;
+}
+
+.sabbath-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    padding: 2px 14px;
+    scrollbar-width: none;
+}
+.sabbath-strip::-webkit-scrollbar { display: none; }
+
+.sabat-pill {
+    flex: 0 0 auto;
+    scroll-snap-align: center;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 60px;
+    height: 44px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #F3EDF7;
+    color: #49454F;
+    border: 1px solid #CAC4D0;
+    text-decoration: none;
+    font-weight: 700;
+    transition: all 0.2s ease;
+}
+
+.sabat-pill .sabat-code { font-size: 0.85rem; line-height: 1.1; }
+.sabat-pill .sabat-sub { font-size: 0.65rem; font-weight: 500; opacity: 0.85; }
+
+.sabat-pill.active {
+    background: #6750A4;
+    color: #FFFFFF;
+    border-color: #6750A4;
+    box-shadow: 0 2px 8px rgba(103, 80, 164, 0.35);
+}
+
+/* Material You 3 Mobile Bottom Navigation (< 768px) */
+@media (max-width: 767.98px) {
+    body {
+        padding-bottom: calc(84px + env(safe-area-inset-bottom)) !important;
+    }
+
+    .m3-bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 1050;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        align-items: center;
+        height: calc(74px + env(safe-area-inset-bottom));
+        padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+        background: #F3EDF7;
+        border-top: 1px solid #CAC4D0;
+        box-shadow: 0 -2px 12px rgba(33, 31, 38, 0.1);
+    }
+}
