@@ -329,9 +329,9 @@
                 inp.style.setProperty('box-sizing', 'border-box', 'important');
                 if (inp.value && inp.value.includes('Rancangan')) {
                     inp.title = inp.value;
-                    inp.style.setProperty('font-size', '11.5px', 'important');
-                    inp.style.setProperty('padding-left', '10px', 'important');
-                    inp.style.setProperty('padding-right', '10px', 'important');
+                    inp.style.setProperty('font-size', '10.5px', 'important');
+                    inp.style.setProperty('padding-left', '8px', 'important');
+                    inp.style.setProperty('padding-right', '8px', 'important');
                 }
             });
         }
