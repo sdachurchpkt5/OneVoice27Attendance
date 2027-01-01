@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pkt5-portal27-v26';
+const CACHE_NAME = 'pkt5-portal27-v31';
 const STATIC_ASSETS = [
     '/style.css',
     '/mobile-m3.js',

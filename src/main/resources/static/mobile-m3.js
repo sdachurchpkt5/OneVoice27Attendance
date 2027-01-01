@@ -1,5 +1,5 @@
 // ============================================================================
-// PORTAL KEHADIRAN 27 — COMPLETE MATERIAL YOU 3 MOBILE & RESPONSIVE ENGINE
+// PORTAL KEHADIRAN 27 — COMPLETE MATERIAL YOU 3 RESPONSIVE ENGINE (ALL SCREENS)
 // Gereja Seventh-Day Adventist PKT 5, Rancangan Sg. Manila, Sandakan
 // ============================================================================
 
@@ -8,14 +8,58 @@
 
     const PATH = window.location.pathname;
 
-    // 1. INJECT MATERIAL YOU 3 MOBILE STYLES (< 768px) & UNIVERSAL CLEARANCE
+    // 1. INJECT MATERIAL YOU 3 MOBILE DOCK, SHEET & AUTO-FIT TABLE STYLES
     function injectStyles() {
         if (document.getElementById('m3-engine-css')) return;
         const style = document.createElement('style');
         style.id = 'm3-engine-css';
         style.textContent = `
+      /* Universal Table Auto-Fit & Single-Line "Edit / Pindah" Button */
+      table th, table td {
+        vertical-align: middle !important;
+      }
+      table th:first-child, table td:first-child {
+        width: 34px !important;
+        padding-left: 6px !important;
+        padding-right: 4px !important;
+        text-align: center !important;
+      }
+      table th:last-child, table td:last-child {
+        width: 1% !important;
+        white-space: nowrap !important;
+        padding-left: 6px !important;
+        padding-right: 8px !important;
+        text-align: center !important;
+      }
+      table td:last-child button,
+      table td:last-child a {
+        white-space: nowrap !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: 5px 10px !important;
+        font-size: 11.5px !important;
+        line-height: 1.2 !important;
+      }
+
+      @media (max-width: 639.98px) {
+        table th, table td {
+          padding-left: 5px !important;
+          padding-right: 5px !important;
+        }
+        table th {
+          font-size: 10.5px !important;
+          white-space: nowrap !important;
+        }
+        table td:nth-child(2) {
+          min-width: 125px !important;
+          font-size: 13px !important;
+          line-height: 1.25 !important;
+        }
+      }
+
+      /* Mobile Navigation Dock (< 768px) */
       @media (max-width: 767.98px) {
-        /* Collapse multi-row desktop nav links on phones/tablets */
         header nav, .app-bar nav, .nav-links, .navbar-nav {
           display: none !important;
         }
@@ -80,6 +124,7 @@
           color: #FFFFFF;
           font-weight: 700;
         }
+
         /* Menu Tambahan Bottom Sheet */
         .m3-sheet-backdrop {
           position: fixed;
@@ -145,11 +190,13 @@
           border-color: #F2B8B5;
         }
       }
+
       @media (min-width: 768px) {
         .m3-bottom-dock, .m3-sheet-backdrop {
           display: none !important;
         }
       }
+
       @media print {
         .m3-bottom-dock, .m3-sheet-backdrop, #m3-auto-spacer {
           display: none !important;
@@ -216,7 +263,6 @@
         sheet.className = 'm3-sheet-backdrop';
         sheet.setAttribute('hidden', '');
 
-        // Find existing Excel export link if present on page
         const excelLink = document.querySelector('a[href*="excel"], a[href*="xls"]');
         const excelHref = excelLink ? excelLink.getAttribute('href') : '/laporan-setiausaha';
 
@@ -241,11 +287,7 @@
 
         const trigger = document.getElementById('m3MenuTrigger');
         trigger.addEventListener('click', () => {
-            if (sheet.hasAttribute('hidden')) {
-                sheet.removeAttribute('hidden');
-            } else {
-                sheet.setAttribute('hidden', '');
-            }
+            sheet.toggleAttribute('hidden');
         });
 
         sheet.addEventListener('click', (e) => {
@@ -265,7 +307,7 @@
         });
     }
 
-    // 3. UNIFIED OFFICIAL SDA LOGO (TOP NAVBAR ONLY — NEVER TOUCHES BOTTOM DOCK)
+    // 3. UNIFIED OFFICIAL SDA LOGO (TOP NAVBAR ONLY — EXCLUDES BOTTOM DOCK ICONS)
     function applyTopNavbarLogo() {
         const headers = document.querySelectorAll('header, .app-bar, .navbar, .topbar');
         headers.forEach((header) => {
@@ -298,9 +340,10 @@
         }
     }
 
-    // 5. AUTO-FIT BORANG A 4-FIELD METADATA ROW (ANY SCREEN WIDTH)
+    // 5. AUTO-FIT BORANG A 4-FIELD METADATA ROW + MULTI-LINE WRAPPING CHURCH PILL
     function autoFitBorangAMetadata() {
         if (!PATH.includes('borang-a')) return;
+
         const labelEl = Array.from(document.querySelectorAll('label, div, span, strong')).find(
             (el) => el.children.length === 0 && el.textContent.trim().startsWith('Wilayah & Daerah')
         );
@@ -309,35 +352,46 @@
         let gridWrapper = labelEl.parentElement;
         while (gridWrapper && gridWrapper !== document.body) {
             const t = gridWrapper.textContent || '';
-            if (t.includes('Dilaporkan Oleh') && t.includes('Kuartal & Tahun') && t.includes('Tarikh Laporan')) break;
+            if (t.includes('Dilaporkan Oleh') && t.includes('Kuartal & Tahun') && t.includes('Tarikh Laporan')) {
+                break;
+            }
             gridWrapper = gridWrapper.parentElement;
         }
 
         if (gridWrapper && gridWrapper !== document.body) {
             const w = window.innerWidth || document.documentElement.clientWidth;
-            const cols = w >= 1280 ? '1.5fr 1.1fr 0.8fr 0.8fr' : w >= 640 ? '1fr 1fr' : '1fr';
+            const cols = w >= 1280 ? '1.85fr 1fr 0.75fr 0.75fr' : w >= 640 ? '1fr 1fr' : '1fr';
+
             gridWrapper.style.setProperty('display', 'grid', 'important');
             gridWrapper.style.setProperty('grid-template-columns', cols, 'important');
             gridWrapper.style.setProperty('gap', '12px', 'important');
+            gridWrapper.style.setProperty('align-items', 'end', 'important');
+
             Array.from(gridWrapper.children).forEach((c) => {
                 c.style.setProperty('grid-column', 'auto', 'important');
                 c.style.setProperty('width', '100%', 'important');
                 c.style.setProperty('min-width', '0', 'important');
             });
+
             gridWrapper.querySelectorAll('input').forEach((inp) => {
                 inp.style.setProperty('width', '100%', 'important');
                 inp.style.setProperty('box-sizing', 'border-box', 'important');
+                inp.style.setProperty('font-size', '13.5px', 'important');
                 if (inp.value && inp.value.includes('Rancangan')) {
-                    inp.title = inp.value;
-                    inp.style.setProperty('font-size', '10.5px', 'important');
-                    inp.style.setProperty('padding-left', '8px', 'important');
-                    inp.style.setProperty('padding-right', '8px', 'important');
+                    const pill = document.createElement('div');
+                    pill.textContent = inp.value;
+                    pill.style.cssText =
+                        'width:100%;box-sizing:border-box;min-height:40px;padding:8px 12px;' +
+                        'border-radius:12px;border:1px solid #79747E;background:#F3EDF7;' +
+                        'color:#1D1B20;font-size:13.5px;line-height:1.35;' +
+                        'display:flex;align-items:center;white-space:normal;word-break:break-word;';
+                    inp.replaceWith(pill);
                 }
             });
         }
     }
 
-    // 6. AUTO-DETECT DOCK HEIGHT & INJECT LIVE BOTTOM SPACER
+    // 6. AUTO-DETECT BOTTOM DOCK HEIGHT & INJECT LIVE CLEARANCE SPACER
     function syncBottomDockClearance() {
         document.documentElement.style.setProperty('height', 'auto', 'important');
         document.documentElement.style.setProperty('overflow-y', 'auto', 'important');
@@ -361,7 +415,7 @@
         spacer.style.height = isDockVisible ? `${dock.offsetHeight + 44}px` : '28px';
     }
 
-    function init() {
+    function runAll() {
         injectStyles();
         buildMobileNavigation();
         applyTopNavbarLogo();
@@ -371,11 +425,12 @@
     }
 
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', init);
+        document.addEventListener('DOMContentLoaded', runAll);
     } else {
-        init();
+        runAll();
     }
 
+    window.addEventListener('load', runAll);
     window.addEventListener('resize', () => {
         autoFitBorangAMetadata();
         syncBottomDockClearance();
