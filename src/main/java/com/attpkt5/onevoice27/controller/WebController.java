@@ -203,6 +203,7 @@ public class WebController {
         SabbathClass sc = classRepo.findById(classId).orElseThrow();
         final int sab = sabbath;
         List<Member> members = memberRepo.findBySabbathClassAndStatusOrderByListOrderAsc(sc, "ACTIVE");
+        List<AttendanceRecord> toSave = new ArrayList<>();
         for (Member m : members) {
             String val = params.getOrDefault("att_" + m.getId(), "");
             AttendanceRecord rec = attendanceRepo.findByMemberAndYearAndQuarterAndSabbathNum(m, 2027, quarter, sab)
@@ -215,8 +216,9 @@ public class WebController {
                         return r;
                     });
             rec.setStatus(val);
-            attendanceRepo.save(rec);
+            toSave.add(rec);
         }
+        attendanceRepo.saveAll(toSave);
 
         int tetamu = parseIntSafe(params.get("tetamuCount"));
         WeeklyClassStat st = statRepo.findBySabbathClassAndYearAndQuarterAndSabbathNum(sc, 2027, quarter, sab)
@@ -1077,6 +1079,34 @@ public class WebController {
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"Rekod_Kehadiran_Sekolah_Sabat_2027_Portal_Kehadiran_27.xlsx\"")
                 .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
                 .body(bytes);
+    }
+    @PostMapping("/api/attendance/quick-mark")
+    @ResponseBody
+    public ResponseEntity<Void> quickMark(@RequestParam Long classId,
+                                          @RequestParam Long memberId,
+                                          @RequestParam int quarter,
+                                          @RequestParam int sabbathNum,
+                                          @RequestParam String status,
+                                          Authentication auth) {
+        AppUser user = getCurrentUser(auth);
+        if (!canEditClass(user, classId)) {
+            return ResponseEntity.status(403).build();
+        }
+
+        AttendanceRecord rec = attendanceRepo
+                .findByMemberIdAndYearAndQuarterAndSabbathNum(memberId, 2027, quarter, sabbathNum)
+                .orElseGet(() -> {
+                    AttendanceRecord r = new AttendanceRecord();
+                    r.setMember(memberRepo.getReferenceById(memberId));
+                    r.setYear(2027);
+                    r.setQuarter(quarter);
+                    r.setSabbathNum(sabbathNum);
+                    return r;
+                });
+
+        rec.setStatus(status);
+        attendanceRepo.save(rec);
+        return ResponseEntity.ok().build();
     }
 
     private int parseIntSafe(String val) {

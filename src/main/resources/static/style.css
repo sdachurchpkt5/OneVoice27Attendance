@@ -508,3 +508,22 @@ form[action*="borang-a"] [style*="grid-template-columns"],
     grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)) !important;
     gap: 12px !important;
 }
+/* ============================================================================
+   INSTANT TACTILE CLICK FEEDBACK (ALL BUTTONS, TABS & SABBATH PILLS)
+   ============================================================================ */
+button,
+.btn,
+.nav-link,
+.sabat-pill,
+.s-pill {
+    transition: transform 0.08s ease, background-color 0.12s ease, opacity 0.12s ease !important;
+    touch-action: manipulation;
+}
+
+button:active,
+.btn:active,
+.nav-link:active,
+.sabat-pill:active,
+.s-pill:active {
+    transform: scale(0.96) !important;
+}

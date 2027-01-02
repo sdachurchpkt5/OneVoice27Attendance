@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rekod Kehadiran Sekolah Sabat 2027 | SDA PKT 5</title>
     <style>
+        button, .btn-nav, .att-btn, .m3-chip-btn, .m3-banner-btn, .m3-btn-filled, .m3-btn-err {
+            touch-action: manipulation;
+            transition: transform 0.08s ease, background-color 0.12s ease, opacity 0.12s ease;
+        }
+        button:active, .btn-nav:active, .att-btn:active, .m3-chip-btn:active, .m3-banner-btn:active, .m3-btn-filled:active, .m3-btn-err:active {
+            transform: scale(0.95);
+        }
+
         :root {
             --m3-primary: #6750A4;
             --m3-on-primary: #FFFFFF;
@@ -353,6 +361,22 @@
 <footer class="official-footer">© 2027 Gereja Seventh-Day Adventist PKT 5, Rancangan Sg. Manila, Sandakan • Portal Kehadiran 27</footer>
 
 <script>
+    function quickSaveBackground(memberId, status) {
+        const classId = document.querySelector('input[name="classId"]').value;
+        const quarter = document.querySelector('input[name="quarter"]').value;
+        const sabbathNum = document.querySelector('input[name="sabbath"]').value;
+
+        const body = new URLSearchParams({ classId, memberId, quarter, sabbathNum, status });
+        const headers = { 'Content-Type': 'application/x-www-form-urlencoded' };
+
+        const csrfInput = document.querySelector('input[name="_csrf"]');
+        if (csrfInput) {
+            headers['X-CSRF-TOKEN'] = csrfInput.value;
+        }
+
+        fetch('/api/attendance/quick-mark', { method: 'POST', headers, body }).catch(() => {});
+    }
+
     function recalc() {
         let h = 0, th = 0;
         document.querySelectorAll('.att-val').forEach(i => { if (i.value === 'H') h++; else if (i.value === 'TH') th++; });
@@ -361,34 +385,43 @@
         document.getElementById('sumTH').textContent = th;
         document.getElementById('sumAll').textContent = h + t;
     }
+
     function recalcPmRow(inp) {
         const b = parseInt(inp.dataset.base) || 0, c = parseInt(inp.value) || 0;
         const tg = document.getElementById(inp.dataset.qtarget);
         if (tg) tg.textContent = b + c;
     }
+
     function toggleAtt(btn, v) {
         const id = btn.dataset.id, inp = document.getElementById('att_' + id), g = btn.closest('.att-seg');
+        let newVal = '';
         if (inp.value === v) {
             inp.value = '';
             g.querySelector('.btn-h').classList.remove('active-h');
             g.querySelector('.btn-th').classList.remove('active-th');
         } else {
+            newVal = v;
             inp.value = v;
             g.querySelector('.btn-h').classList.toggle('active-h', v === 'H');
             g.querySelector('.btn-th').classList.toggle('active-th', v === 'TH');
         }
         recalc();
+        quickSaveBackground(id, newVal);
     }
+
     function markAllH() {
         document.querySelectorAll('.btn-h').forEach(b => {
             if (!b.disabled) {
-                document.getElementById('att_' + b.dataset.id).value = 'H';
+                const id = b.dataset.id;
+                document.getElementById('att_' + id).value = 'H';
                 b.classList.add('active-h');
                 b.closest('.att-seg').querySelector('.btn-th').classList.remove('active-th');
+                quickSaveBackground(id, 'H');
             }
         });
         recalc();
     }
+
     function openEdit(btn) {
         document.getElementById('edId').value = btn.dataset.id;
         document.getElementById('delId').value = btn.dataset.id;
@@ -396,6 +429,7 @@
         document.getElementById('edAge').value = btn.dataset.age;
         document.getElementById('editModal').style.display = 'flex';
     }
+
     document.addEventListener('DOMContentLoaded', recalc);
 </script>
 </body>

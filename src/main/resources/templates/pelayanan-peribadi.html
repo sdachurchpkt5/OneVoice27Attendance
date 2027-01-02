@@ -52,6 +52,18 @@
         .sum-col { background:var(--m3-primary-container); color:var(--m3-on-primary-container); font-weight:800; text-align:center; }
         .official-footer { text-align:center; color:#CAC4D0; font-size:11px; margin-top:16px; }
         @media print { .no-print,.navbar,.mission-masthead,.official-footer{display:none!important;} body{background:#FFF!important;} }
+        .m3-input {
+            text-overflow: ellipsis;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        @media (max-width: 768px) {
+            .m3-filter-card {
+                grid-template-columns: 1fr !important;
+            }
+        }
+
     </style>
 </head>
 <body>

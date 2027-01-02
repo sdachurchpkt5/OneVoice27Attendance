@@ -436,3 +436,17 @@
         syncBottomDockClearance();
     });
 })();
+
+// Preload pages on hover (PC) or touchstart (Mobile) for instant page transitions
+const prefetched = new Set();
+document.addEventListener('pointerover', e => {
+    const link = e.target.closest('a[href]');
+    if (!link || link.origin !== location.origin || prefetched.has(link.href) || link.href.includes('export-excel') || link.href.includes('logout')) return;
+    prefetched.add(link.href);
+    const hint = document.createElement('link');
+    hint.rel = 'prefetch';
+    hint.href = link.href;
+    document.head.appendChild(hint);
+}, { passive: true });
+
+

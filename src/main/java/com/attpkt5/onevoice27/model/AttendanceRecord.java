@@ -3,7 +3,13 @@ package com.attpkt5.onevoice27.model;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "attendance_records")
+@Table(
+        name = "attendance_records",
+        indexes = {
+                @Index(name = "idx_att_member_period", columnList = "member_id, record_year, quarter, sabbath_num"),
+                @Index(name = "idx_att_year_quarter", columnList = "record_year, quarter")
+        }
+)
 public class AttendanceRecord {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -16,7 +22,7 @@ public class AttendanceRecord {
     private int sabbathNum;
     private String status; // "H", "TH", or ""
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "member_id")
     private Member member;
 
